@@ -1,0 +1,12 @@
+<svg width="220" height="50" viewBox="0 0 220 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sprout / Shield Emblem -->
+  <rect x="2" y="5" width="40" height="40" rx="12" fill="#5F806B"/>
+  <circle cx="22" cy="18" r="4.5" fill="#FAF7F2"/>
+  <path d="M14 34C14 26 19 24 22 24C25 24 30 26 30 34" stroke="#FAF7F2" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M22 24V14" stroke="#C89D6C" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M22 17C24.5 15 27.5 15.5 28.5 18C28.5 20.5 25.5 21 22 20" fill="#C89D6C"/>
+
+  <!-- Brand Typography -->
+  <text x="52" y="24" font-family="'League Spartan', 'Plus Jakarta Sans', sans-serif" font-size="19" font-weight="800" fill="#243329" letter-spacing="-0.01em">HAS AGUNG SENTOSA</text>
+  <text x="52" y="38" font-family="'Poppins', sans-serif" font-size="10.5" font-weight="600" fill="#5F806B" letter-spacing="0.04em">KLINIK TUMBUH KEMBANG ANAK</text>
+</svg>

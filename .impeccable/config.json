@@ -1,0 +1,19 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "eduweb\\index.html",
+          "eduweb/index.html",
+          "eduweb/**"
+        ],
+        "createdAt": "2026-11-28T08:46:53.337Z",
+        "reason": "PRD.md Section 2 explicitly commits to official clinic interior background #FAF7F2"
+      }
+    ]
+  }
+}
