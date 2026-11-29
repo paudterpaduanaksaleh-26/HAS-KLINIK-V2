@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "public": false,
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/eduweb/$1"
+    }
+  ],
+  "cleanUrls": true
+}
