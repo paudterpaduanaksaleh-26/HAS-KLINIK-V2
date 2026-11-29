@@ -491,6 +491,24 @@ function finalizeBooking() {
   if (sessionEl) sessionEl.innerText = registrationState.session;
   if (timeEl) timeEl.innerText = registrationState.estimatedTime;
 
+  // Sync with Supabase Database (if configured)
+  if (window.hasSupabase && typeof window.hasSupabase.submitAppointment === "function") {
+    window.hasSupabase.submitAppointment(registrationState)
+      .then(res => {
+        if (res && res.booking_code) {
+          registrationState.bookingCode = res.booking_code;
+          registrationState.queueNumber = res.queue_number;
+          if (res.estimated_time) registrationState.estimatedTime = res.estimated_time;
+          if (codeEl) codeEl.innerText = res.booking_code;
+          if (queueEl) queueEl.innerText = res.queue_number;
+          if (timeEl) timeEl.innerText = res.estimated_time;
+        }
+      })
+      .catch(err => {
+        console.warn("Supabase sync warning:", err);
+      });
+  }
+
   // Save to localStorage for quick tracking
   try {
     const savedBookings = JSON.parse(localStorage.getItem("has_bookings") || "[]");
