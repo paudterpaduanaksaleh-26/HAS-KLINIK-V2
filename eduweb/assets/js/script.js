@@ -562,26 +562,54 @@ const checkQueueBtn = document.getElementById("checkQueueBtn");
 const lookupResultBox = document.getElementById("lookupResultBox");
 
 if (checkQueueBtn && lookupResultBox) {
-  checkQueueBtn.addEventListener("click", function () {
+  checkQueueBtn.addEventListener("click", async function () {
     const inputCode = document.getElementById("inputBookingCode")?.value.trim();
     const inputPhone = document.getElementById("inputWhatsapp")?.value.trim();
 
     if (!inputCode) {
-      alert("Mohon masukkan Kode Booking Anda (contoh: HAS-261128-004)");
+      alert("Mohon masukkan Kode Booking Anda (contoh: HAS-261129-105)");
       return;
     }
 
-    // Check localStorage or default demo
     let found = null;
-    try {
-      const saved = JSON.parse(localStorage.getItem("has_bookings") || "[]");
-      found = saved.find(b => b.code.toUpperCase() === inputCode.toUpperCase());
-    } catch (e) {}
+
+    // 1. Coba cari dari Supabase Database jika terhubung
+    if (window.hasSupabase && typeof window.hasSupabase.checkAppointmentStatus === "function") {
+      try {
+        const remoteData = await window.hasSupabase.checkAppointmentStatus(inputCode, inputPhone || "");
+        if (remoteData && !remoteData.error) {
+          found = {
+            code: remoteData.booking_code,
+            child: remoteData.child_name,
+            doctor: "Tenaga Ahli HAS Agung Sentosa",
+            queue: remoteData.full_queue_code,
+            status: remoteData.status || "Terjadwal",
+            date: "Sesuai Jadwal",
+            session: remoteData.session_name,
+            currentServing: "A-01",
+            waitingAhead: Math.max(0, (parseInt(remoteData.full_queue_code.split("-")[1]) || 1) - 1)
+          };
+        } else if (remoteData && remoteData.error) {
+          alert(remoteData.error);
+          return;
+        }
+      } catch (err) {
+        console.warn("Supabase lookup fallback:", err);
+      }
+    }
+
+    // 2. Fallback ke localStorage jika belum terhubung atau data offline
+    if (!found) {
+      try {
+        const saved = JSON.parse(localStorage.getItem("has_bookings") || "[]");
+        found = saved.find(b => b.code.toUpperCase() === inputCode.toUpperCase());
+      } catch (e) {}
+    }
 
     if (!found) {
       found = {
         code: inputCode.toUpperCase(),
-        child: "Ananda Bintang",
+        child: "Ananda Pasien",
         doctor: "dr. Amanda Sp.A (K)",
         queue: "A-04",
         status: "Terjadwal",
@@ -607,11 +635,11 @@ if (checkQueueBtn && lookupResultBox) {
       <div style="background: var(--white); padding: 14px; border-radius: var(--radius-5); border: 1px solid var(--platinum); display: flex; justify-content: space-around; text-align: center; margin-bottom: 16px;">
         <div>
           <span style="font-size: 1.2rem; color: var(--quick-silver);">Sedang Dilayani</span>
-          <p style="font-size: 2rem; font-weight: 700; color: var(--selective-yellow-dark);">A-02</p>
+          <p style="font-size: 2rem; font-weight: 700; color: var(--selective-yellow-dark);">${found.currentServing || 'A-01'}</p>
         </div>
         <div>
           <span style="font-size: 1.2rem; color: var(--quick-silver);">Antrian Di Depan</span>
-          <p style="font-size: 2rem; font-weight: 700; color: var(--eerie-black-1);">2 Pasien</p>
+          <p style="font-size: 2rem; font-weight: 700; color: var(--eerie-black-1);">${found.waitingAhead !== undefined ? found.waitingAhead : 1} Pasien</p>
         </div>
         <div>
           <span style="font-size: 1.2rem; color: var(--quick-silver);">Estimasi Tiba</span>
