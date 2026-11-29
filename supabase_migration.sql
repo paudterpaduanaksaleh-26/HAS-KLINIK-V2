@@ -402,12 +402,12 @@ ON CONFLICT (code_id) DO NOTHING;
 
 -- 6.3 Jadwal Praktik
 INSERT INTO public.schedules (practitioner_id, day_of_week, session_name, start_time, end_time, max_quota)
-SELECT p.id, 1, 'Sesi Pagi: 09:00 - 12:00 WIB', '09:00:00', '12:00:00', 8 FROM public.practitioners p WHERE p.code_id = 'dr-amanda'
+SELECT p.id, 1, 'Sesi Pagi: 09:00 - 12:00 WIB', '09:00:00'::TIME, '12:00:00'::TIME, 8 FROM public.practitioners p WHERE p.code_id = 'dr-amanda'
 UNION ALL
-SELECT p.id, 3, 'Sesi Pagi: 09:00 - 12:00 WIB', '09:00:00', '12:00:00', 8 FROM public.practitioners p WHERE p.code_id = 'dr-amanda'
+SELECT p.id, 3, 'Sesi Pagi: 09:00 - 12:00 WIB', '09:00:00'::TIME, '12:00:00'::TIME, 8 FROM public.practitioners p WHERE p.code_id = 'dr-amanda'
 UNION ALL
-SELECT p.id, 2, 'Sesi Pagi: 09:00 - 12:00 WIB', '09:00:00', '12:00:00', 8 FROM public.practitioners p WHERE p.code_id = 'dr-budi'
+SELECT p.id, 2, 'Sesi Pagi: 09:00 - 12:00 WIB', '09:00:00'::TIME, '12:00:00'::TIME, 8 FROM public.practitioners p WHERE p.code_id = 'dr-budi'
 UNION ALL
-SELECT p.id, 4, 'Sesi Siang: 13:00 - 16:00 WIB', '13:00:00', '16:00:00', 8 FROM public.practitioners p WHERE p.code_id = 'psi-rianita';
+SELECT p.id, 4, 'Sesi Siang: 13:00 - 16:00 WIB', '13:00:00'::TIME, '16:00:00'::TIME, 8 FROM public.practitioners p WHERE p.code_id = 'psi-rianita';
 
 -- Selesai!
