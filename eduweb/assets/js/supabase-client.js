@@ -6,10 +6,8 @@
  */
 
 const SUPABASE_CONFIG = {
-  // Ganti dengan URL dan Anon Public Key dari Dashboard Supabase Anda:
-  // Dashboard -> Project Settings -> API
-  url: window.HAS_SUPABASE_URL || "https://YOUR_SUPABASE_PROJECT_REF.supabase.co",
-  anonKey: window.HAS_SUPABASE_ANON_KEY || "YOUR_SUPABASE_ANON_KEY"
+  url: window.HAS_SUPABASE_URL || "https://byvsvejhepbhaeshxvqt.supabase.co",
+  anonKey: window.HAS_SUPABASE_ANON_KEY || "sb_publishable_bQgDWg8jPyGt-upmTnz4AA_sbg5Dxvi"
 };
 
 class SupabaseService {
