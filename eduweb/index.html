@@ -150,11 +150,85 @@
             </div>
           </div>
 
-          <figure class="hero-banner">
-            <div class="main-frame img-holder" style="--width: 500; --height: 400;">
-              <img src="./assets/images/clinic/resepsionis-utama.jpg" width="500" height="400" alt="Resepsionis dan Ruang Tunggu Klinik HAS Agung Sentosa" class="img-cover">
+          <div class="hero-slider" data-hero-slider aria-label="Slideshow Fasilitas Klinik HAS Agung Sentosa">
+            <div class="slider-container">
+              <div class="slider-track" data-slider-track>
+
+                <!-- Slide 1: Resepsionis & Ruang Tunggu -->
+                <div class="slide-item active" data-slide-item>
+                  <div class="slide-image-wrap">
+                    <img src="./assets/images/clinic/resepsionis-utama.jpg" width="600" height="460" alt="Resepsionis dan Ruang Tunggu Klinik HAS Agung Sentosa" class="img-cover">
+                    <div class="slide-overlay">
+                      <span class="badge-pill badge-sage">Area Resepsionis</span>
+                      <p class="slide-caption-title">Ruang Tunggu Tenang & Ramah Anak</p>
+                      <p class="slide-caption-desc">Suasana sejuk sage green menenangkan anak dan orang tua</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Slide 2: Ruang Terapi Okupasi Sensori Integrasi -->
+                <div class="slide-item" data-slide-item>
+                  <div class="slide-image-wrap">
+                    <img src="./assets/images/clinic/terapi-okupasi-sensori.jpg" width="600" height="460" loading="lazy" alt="Ruang Terapi Okupasi dan Sensori Integrasi" class="img-cover">
+                    <div class="slide-overlay">
+                      <span class="badge-pill badge-sage">Sensori Integrasi</span>
+                      <p class="slide-caption-title">Stimulasi Sensorik & Motorik Terpadu</p>
+                      <p class="slide-caption-desc">Dilengkapi panjat dinding, ayunan terapi, trampolin, dan bola sensori</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Slide 3: Ruang Psikolog Anak & Konseling -->
+                <div class="slide-item" data-slide-item>
+                  <div class="slide-image-wrap">
+                    <img src="./assets/images/clinic/ruang-psikolog-konseling.jpg" width="600" height="460" loading="lazy" alt="Ruang Konseling dan Psikolog Anak" class="img-cover">
+                    <div class="slide-overlay">
+                      <span class="badge-pill badge-wood">Ruang Psikolog</span>
+                      <p class="slide-caption-title">"Kamu Berharga, Kamu Didengar, Kamu Penting"</p>
+                      <p class="slide-caption-desc">Ruang aman untuk konsultasi emosi, perilaku, dan tes IQ anak</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Slide 4: Ruang Terapi Wicara & Oromotor -->
+                <div class="slide-item" data-slide-item>
+                  <div class="slide-image-wrap">
+                    <img src="./assets/images/clinic/terapi-wicara-cermin.jpg" width="600" height="460" loading="lazy" alt="Ruang Terapi Wicara dengan Cermin Artikulasi" class="img-cover">
+                    <div class="slide-overlay">
+                      <span class="badge-pill badge-coral">Terapi Wicara</span>
+                      <p class="slide-caption-title">Stimulasi Bahasa & Artikulasi Wicara</p>
+                      <p class="slide-caption-desc">Cermin terapi besar, jadwal visual, dan media bermain peran</p>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Slide 5: Ruang Dokter Spesialis Anak -->
+                <div class="slide-item" data-slide-item>
+                  <div class="slide-image-wrap">
+                    <img src="./assets/images/clinic/ruang-dokter.jpg" width="600" height="460" loading="lazy" alt="Ruang Pemeriksaan Dokter Spesialis Anak" class="img-cover">
+                    <div class="slide-overlay">
+                      <span class="badge-pill badge-sage">Ruang Medis</span>
+                      <p class="slide-caption-title">Pemeriksaan Dokter Spesialis Anak</p>
+                      <p class="slide-caption-desc">Evaluasi tumbuh kembang saraf, fisik, dan kesehatan anak menyeluruh</p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Controls: Prev / Next -->
+              <button class="slider-btn prev" data-slider-prev aria-label="Slide foto klinik sebelumnya">
+                <ion-icon name="chevron-back-outline"></ion-icon>
+              </button>
+              <button class="slider-btn next" data-slider-next aria-label="Slide foto klinik berikutnya">
+                <ion-icon name="chevron-forward-outline"></ion-icon>
+              </button>
+
+              <!-- Pagination Dots -->
+              <div class="slider-pagination" data-slider-pagination aria-label="Navigasi slide foto klinik"></div>
             </div>
 
+            <!-- Floating Badge: Small Steps Big Progress -->
             <div class="hero-card-float">
               <div class="icon-box">
                 <ion-icon name="heart"></ion-icon>
@@ -164,7 +238,7 @@
                 <p class="float-sub">Sehat, Ceria, Tumbuh Bahagia</p>
               </div>
             </div>
-          </figure>
+          </div>
 
         </div>
       </section>

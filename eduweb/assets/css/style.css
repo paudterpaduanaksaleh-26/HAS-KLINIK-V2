@@ -551,53 +551,185 @@ body {
   font-size: 2rem;
 }
 
-.hero-banner {
+.hero-slider {
   position: relative;
-  max-width: 500px;
+  max-width: 560px;
+  width: 100%;
   margin-inline: auto;
 }
 
-.hero-banner .main-frame {
+.slider-container {
+  position: relative;
   border-radius: var(--radius-16);
   overflow: hidden;
   box-shadow: var(--shadow-3);
   border: 4px solid var(--white);
+  background-color: var(--eerie-black-1);
+  aspect-ratio: 5 / 4;
+}
+
+.slider-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.slide-item {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  transform: scale(1.02);
+}
+
+.slide-item.active {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  z-index: 2;
+}
+
+.slide-image-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.slide-image-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.slide-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(18, 26, 21, 0.94);
+  padding: 16px 20px 20px;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slide-caption-title {
+  font-family: var(--ff-league_spartan);
+  font-size: 1.8rem;
+  font-weight: var(--fw-700);
+  color: var(--white);
+  line-height: 1.25;
+}
+
+.slide-caption-desc {
+  font-size: 1.3rem;
+  color: #D1DED6;
+  line-height: 1.45;
+}
+
+/* Slide Nav Arrows */
+.slider-btn {
+  position: absolute;
+  top: 42%;
+  width: 44px;
+  height: 44px;
+  background-color: var(--white);
+  color: var(--eerie-black-1);
+  border-radius: var(--radius-circle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  box-shadow: var(--shadow-2);
+  z-index: 5;
+  transition: var(--transition-1);
+  border: 1px solid var(--platinum);
+}
+
+.slider-btn:hover {
+  background-color: var(--kappel);
+  color: var(--white);
+  border-color: var(--kappel);
+  transform: scale(1.06);
+}
+
+.slider-btn.prev { left: 14px; }
+.slider-btn.next { right: 14px; }
+
+/* Pagination Dots */
+.slider-pagination {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 5;
+  background-color: rgba(18, 26, 21, 0.6);
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(4px);
+}
+
+.slider-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.45);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.slider-dot:hover {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+.slider-dot.active {
+  width: 22px;
+  background-color: var(--white);
 }
 
 .hero-card-float {
   position: absolute;
-  bottom: -20px;
-  left: 10px;
+  bottom: -22px;
+  left: 12px;
   background-color: var(--white);
-  padding: 14px 20px;
+  padding: 12px 18px;
   border-radius: var(--radius-10);
   box-shadow: var(--shadow-2);
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   border: 1px solid var(--platinum);
+  z-index: 10;
 }
 
 .hero-card-float .icon-box {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   background-color: var(--kappel-surface);
   color: var(--kappel);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-circle);
-  font-size: 2.2rem;
+  font-size: 2rem;
+  flex-shrink: 0;
 }
 
 .hero-card-float .float-title {
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   color: var(--eerie-black-1);
   font-weight: var(--fw-700);
+  line-height: 1.2;
 }
 
 .hero-card-float .float-sub {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   color: var(--quick-silver);
 }
 
@@ -1827,6 +1959,25 @@ body {
 /*-----------------------------------*\
   #MEDIA QUERIES & RESPONSIVE
 \*-----------------------------------*/
+
+/* Small Mobile Screen (max-width: 480px) */
+@media (max-width: 480px) {
+  .hero-card-float {
+    position: static;
+    margin-top: 14px;
+    width: 100%;
+    justify-content: center;
+  }
+  .slider-btn {
+    width: 38px;
+    height: 38px;
+    font-size: 1.8rem;
+  }
+  .slider-btn.prev { left: 8px; }
+  .slider-btn.next { right: 8px; }
+  .slide-caption-title { font-size: 1.5rem; }
+  .slide-caption-desc { font-size: 1.2rem; }
+}
 
 /* Tablet Screen (min-width: 575px) */
 @media (min-width: 575px) {

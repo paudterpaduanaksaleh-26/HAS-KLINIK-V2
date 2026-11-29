@@ -641,10 +641,145 @@ if (contactForm) {
 
 
 /*-----------------------------------*\
+  #HERO CLINIC SLIDESHOW LOGIC
+\*-----------------------------------*/
+
+function initHeroSlider() {
+  const slider = document.querySelector("[data-hero-slider]");
+  if (!slider) return;
+
+  const slides = slider.querySelectorAll("[data-slide-item]");
+  const prevBtn = slider.querySelector("[data-slider-prev]");
+  const nextBtn = slider.querySelector("[data-slider-next]");
+  const paginationContainer = slider.querySelector("[data-slider-pagination]");
+
+  if (!slides || slides.length === 0) return;
+
+  let currentIndex = 0;
+  let autoplayTimer = null;
+  const AUTOPLAY_DELAY = 5000;
+
+  // Build pagination dots
+  if (paginationContainer) {
+    paginationContainer.innerHTML = "";
+    slides.forEach((_, idx) => {
+      const dot = document.createElement("button");
+      dot.className = `slider-dot ${idx === 0 ? 'active' : ''}`;
+      dot.setAttribute("aria-label", `Menuju slide ${idx + 1}`);
+      dot.addEventListener("click", () => {
+        goToSlide(idx);
+        resetAutoplay();
+      });
+      paginationContainer.appendChild(dot);
+    });
+  }
+
+  const dots = paginationContainer ? paginationContainer.querySelectorAll(".slider-dot") : [];
+
+  function goToSlide(index) {
+    slides[currentIndex].classList.remove("active");
+    if (dots[currentIndex]) dots[currentIndex].classList.remove("active");
+
+    currentIndex = (index + slides.length) % slides.length;
+
+    slides[currentIndex].classList.add("active");
+    if (dots[currentIndex]) dots[currentIndex].classList.add("active");
+  }
+
+  function nextSlide() {
+    goToSlide(currentIndex + 1);
+  }
+
+  function prevSlide() {
+    goToSlide(currentIndex - 1);
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      nextSlide();
+      resetAutoplay();
+    });
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      prevSlide();
+      resetAutoplay();
+    });
+  }
+
+  function startAutoplay() {
+    if (!autoplayTimer) {
+      autoplayTimer = setInterval(nextSlide, AUTOPLAY_DELAY);
+    }
+  }
+
+  function pauseAutoplay() {
+    if (autoplayTimer) {
+      clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+  }
+
+  function resetAutoplay() {
+    pauseAutoplay();
+    startAutoplay();
+  }
+
+  // Pause on hover or keyboard focus
+  slider.addEventListener("mouseenter", pauseAutoplay);
+  slider.addEventListener("mouseleave", startAutoplay);
+  slider.addEventListener("focusin", pauseAutoplay);
+  slider.addEventListener("focusout", startAutoplay);
+
+  // Touch Swipe Support
+  let touchStartX = 0;
+  let touchEndX = 0;
+
+  slider.addEventListener("touchstart", (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  slider.addEventListener("touchend", (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+  }, { passive: true });
+
+  function handleSwipe() {
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) {
+        nextSlide();
+      } else {
+        prevSlide();
+      }
+      resetAutoplay();
+    }
+  }
+
+  // Keyboard navigation
+  slider.setAttribute("tabindex", "0");
+  slider.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") {
+      prevSlide();
+      resetAutoplay();
+    } else if (e.key === "ArrowRight") {
+      nextSlide();
+      resetAutoplay();
+    }
+  });
+
+  // Start initial autoplay
+  startAutoplay();
+}
+
+
+/*-----------------------------------*\
   #INITIALIZATION ON DOM LOAD
 \*-----------------------------------*/
 
 document.addEventListener("DOMContentLoaded", function () {
+  initHeroSlider();
   updatePractitionerOptions();
 
   // Set appointment min date to today and max to H+30
