@@ -216,6 +216,7 @@ const registrationState = {
   patientStatus: "Baru",
   complaints: [],
   notes: "",
+  referralFile: null,
   bookingCode: "",
   queueNumber: "",
   estimatedTime: ""
@@ -365,6 +366,187 @@ if (childBirthInput) {
   });
 }
 
+// Client-side Image Compression & File Upload Handler
+function formatBytes(bytes, decimals = 1) {
+  if (!bytes || bytes === 0) return '0 B';
+  const k = 1024;
+  const dm = decimals < 0 ? 0 : decimals;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+}
+
+function compressImage(file, options = {}) {
+  const maxWidth = options.maxWidth || 1200;
+  const maxHeight = options.maxHeight || 1200;
+  const quality = options.quality !== undefined ? options.quality : 0.75;
+  const keepPng = options.keepPng || false;
+
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) {
+      return reject(new Error('File bukan gambar'));
+    }
+
+    const reader = new FileReader();
+    reader.onload = (readerEvent) => {
+      const img = new Image();
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+
+        if (width > maxWidth || height > maxHeight) {
+          if (width / height > maxWidth / maxHeight) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          } else {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
+          }
+        }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+
+        if (file.type === 'image/png' && keepPng) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/png');
+          const approxBytes = Math.round((dataUrl.length * 3) / 4);
+          resolve({
+            dataUrl,
+            originalSize: file.size,
+            compressedSize: approxBytes,
+            compressionRatio: Math.max(0, Math.round(((file.size - approxBytes) / file.size) * 100)) + '%'
+          });
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, width, height);
+        let mime = 'image/webp';
+        let dataUrl = canvas.toDataURL(mime, quality);
+        if (!dataUrl.startsWith('data:image/webp')) {
+          mime = 'image/jpeg';
+          dataUrl = canvas.toDataURL(mime, quality);
+        }
+
+        const approxBytes = Math.round((dataUrl.length * 3) / 4);
+        const savedPercent = Math.max(0, Math.round(((file.size - approxBytes) / file.size) * 100));
+
+        resolve({
+          dataUrl,
+          originalSize: file.size,
+          compressedSize: approxBytes,
+          compressionRatio: savedPercent + '%'
+        });
+      };
+      img.onerror = reject;
+      img.src = readerEvent.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+const referralFileInput = document.getElementById("referralFile");
+const referralFileInfo = document.getElementById("referralFileInfo");
+
+if (referralFileInput) {
+  referralFileInput.addEventListener("change", async function (e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) {
+      registrationState.referralFile = null;
+      if (referralFileInfo) {
+        referralFileInfo.style.display = "none";
+        referralFileInfo.innerHTML = "";
+      }
+      return;
+    }
+
+    // Limit check (5MB max)
+    const maxSizeBytes = 5 * 1024 * 1024;
+    if (file.size > maxSizeBytes) {
+      alert("Ukuran file terlalu besar (maksimal 5MB). Silakan pilih berkas yang lebih kecil.");
+      referralFileInput.value = "";
+      registrationState.referralFile = null;
+      if (referralFileInfo) referralFileInfo.style.display = "none";
+      return;
+    }
+
+    if (referralFileInfo) {
+      referralFileInfo.style.display = "block";
+      referralFileInfo.innerHTML = `<span style="color: #64748b;"><ion-icon name="hourglass-outline"></ion-icon> Memproses dan mengompresi berkas...</span>`;
+    }
+
+    try {
+      if (file.type.startsWith("image/")) {
+        // Compress image using HTML5 Canvas (max 1200px, quality 0.75)
+        const compressed = await compressImage(file, { maxWidth: 1200, maxHeight: 1200, quality: 0.75 });
+        registrationState.referralFile = {
+          name: file.name,
+          type: file.type,
+          originalSize: file.size,
+          compressedSize: compressed.compressedSize,
+          dataUrl: compressed.dataUrl
+        };
+        if (referralFileInfo) {
+          referralFileInfo.innerHTML = `
+            <div style="display: flex; align-items: center; justify-content: space-between; background: #e8f5e9; border: 1px solid #a5d6a7; padding: 8px 12px; border-radius: 6px; color: #2e7d32; font-size: 1.25rem;">
+              <div>
+                <ion-icon name="checkmark-circle" style="vertical-align: middle;"></ion-icon>
+                <strong>${file.name}</strong> 
+                <span style="font-size: 1.15rem; color: #388e3c;">(${formatBytes(compressed.compressedSize)} • Hemat kompresi ${compressed.compressionRatio})</span>
+              </div>
+              <button type="button" id="btnRemoveReferralFile" style="background: none; border: none; color: #d32f2f; cursor: pointer; font-size: 1.3rem; font-weight: bold;" title="Hapus berkas">✕</button>
+            </div>
+          `;
+          document.getElementById("btnRemoveReferralFile")?.addEventListener("click", () => {
+            referralFileInput.value = "";
+            registrationState.referralFile = null;
+            referralFileInfo.style.display = "none";
+          });
+        }
+      } else {
+        // PDF / Documents
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          registrationState.referralFile = {
+            name: file.name,
+            type: file.type || "application/pdf",
+            originalSize: file.size,
+            compressedSize: file.size,
+            dataUrl: evt.target.result
+          };
+          if (referralFileInfo) {
+            referralFileInfo.innerHTML = `
+              <div style="display: flex; align-items: center; justify-content: space-between; background: #e8f5e9; border: 1px solid #a5d6a7; padding: 8px 12px; border-radius: 6px; color: #2e7d32; font-size: 1.25rem;">
+                <div>
+                  <ion-icon name="document-text" style="vertical-align: middle;"></ion-icon>
+                  <strong>${file.name}</strong> 
+                  <span style="font-size: 1.15rem; color: #388e3c;">(${formatBytes(file.size)})</span>
+                </div>
+                <button type="button" id="btnRemoveReferralFile" style="background: none; border: none; color: #d32f2f; cursor: pointer; font-size: 1.3rem; font-weight: bold;" title="Hapus berkas">✕</button>
+              </div>
+            `;
+            document.getElementById("btnRemoveReferralFile")?.addEventListener("click", () => {
+              referralFileInput.value = "";
+              registrationState.referralFile = null;
+              referralFileInfo.style.display = "none";
+            });
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    } catch (err) {
+      console.error("Gagal memproses file rujukan:", err);
+      alert("Gagal membaca berkas. Silakan coba unggah file gambar atau PDF lain.");
+      referralFileInput.value = "";
+      registrationState.referralFile = null;
+      if (referralFileInfo) referralFileInfo.style.display = "none";
+    }
+  });
+}
+
 // Wizard Navigation Buttons
 const prevBtn = document.getElementById("wizardPrevBtn");
 const nextBtn = document.getElementById("wizardNextBtn");
@@ -507,6 +689,7 @@ function finalizeBooking() {
   const dateEl = document.getElementById("voucherDate");
   const sessionEl = document.getElementById("voucherSession");
   const timeEl = document.getElementById("voucherEstimatedTime");
+  const fileStatusEl = document.getElementById("voucherFileStatus");
 
   if (codeEl) codeEl.innerText = registrationState.bookingCode;
   if (queueEl) queueEl.innerText = registrationState.queueNumber;
@@ -515,6 +698,13 @@ function finalizeBooking() {
   if (dateEl) dateEl.innerText = registrationState.date;
   if (sessionEl) sessionEl.innerText = registrationState.session;
   if (timeEl) timeEl.innerText = registrationState.estimatedTime;
+  if (fileStatusEl) {
+    if (registrationState.referralFile) {
+      fileStatusEl.innerHTML = `<span style="color: #2E7D32; font-weight: 600;"><ion-icon name="checkmark-circle" style="vertical-align: middle;"></ion-icon> Terlampir: ${registrationState.referralFile.name}</span>`;
+    } else {
+      fileStatusEl.innerHTML = `<span style="color: var(--quick-silver);">(Tidak Ada Lampiran)</span>`;
+    }
+  }
 
   // Sync with Supabase Database (if configured)
   if (window.hasSupabase && typeof window.hasSupabase.submitAppointment === "function") {
@@ -539,13 +729,22 @@ function finalizeBooking() {
     const savedBookings = JSON.parse(localStorage.getItem("has_bookings") || "[]");
     savedBookings.unshift({
       code: registrationState.bookingCode,
-      phone: registrationState.guardianWhatsapp,
-      child: registrationState.childName,
-      doctor: registrationState.practitionerName,
       queue: registrationState.queueNumber,
+      practitionerId: registrationState.practitionerId,
+      doctor: registrationState.practitionerName,
+      child: registrationState.childName,
+      childAge: registrationState.childAge || "Anak",
+      guardian: registrationState.guardianName,
+      phone: registrationState.guardianWhatsapp,
+      relation: registrationState.guardianRelation || "Ibu",
+      email: registrationState.guardianEmail || "-",
+      gender: registrationState.childGender || "Laki-laki",
       date: registrationState.date,
       session: registrationState.session,
-      status: "Terjadwal"
+      complaints: (registrationState.complaints && registrationState.complaints.length > 0) ? registrationState.complaints : ["Konsultasi Tumbuh Kembang"],
+      notes: registrationState.notes || "",
+      file: registrationState.referralFile || null,
+      status: "SCHEDULED"
     });
     localStorage.setItem("has_bookings", JSON.stringify(savedBookings));
   } catch (e) {
@@ -565,13 +764,16 @@ if (printBtn) {
 const waConfirmBtn = document.getElementById("waConfirmBtn");
 if (waConfirmBtn) {
   waConfirmBtn.addEventListener("click", function () {
+    const fileInfo = registrationState.referralFile ? `\nLampiran: ${registrationState.referralFile.name} (Tersimpan di Sistem)` : '';
     const msg = encodeURIComponent(
       `Halo Resepsionis HAS Kids Clinic, saya telah mendaftar antrian online:\n` +
       `Kode Booking: ${registrationState.bookingCode}\n` +
       `Nomor Antrian: ${registrationState.queueNumber}\n` +
       `Nama Anak: ${registrationState.childName}\n` +
+      `Nama Wali: ${registrationState.guardianName}\n` +
       `Layanan: ${registrationState.practitionerName}\n` +
-      `Jadwal: ${registrationState.date} (${registrationState.session})\n` +
+      `Jadwal: ${registrationState.date} (${registrationState.session})` +
+      fileInfo + `\n` +
       `Mohon konfirmasi pendaftaran kami. Terima kasih.`
     );
     window.open(`https://wa.me/6281234567890?text=${msg}`, "_blank");

@@ -483,14 +483,20 @@ function renderQueueTable() {
   const docFilter = document.getElementById('filterPractitioner')?.value || 'ALL';
 
   const filtered = state.appointments.filter(app => {
-    const matchSearch = !search || 
-      app.code.toLowerCase().includes(search) || 
-      app.child.toLowerCase().includes(search) || 
-      app.guardian.toLowerCase().includes(search) || 
-      app.phone.includes(search);
+    const guardianStr = ((app.guardian && app.guardian !== 'undefined') ? app.guardian : (app.parent || '')).toLowerCase();
+    const childStr = (app.child || '').toLowerCase();
+    const codeStr = (app.code || '').toLowerCase();
+    const phoneStr = (app.phone || '');
 
-    const matchStatus = statusFilter === 'ALL' || app.status === statusFilter;
-    const matchDoc = docFilter === 'ALL' || app.practitionerId === docFilter;
+    const matchSearch = !search || 
+      codeStr.includes(search) || 
+      childStr.includes(search) || 
+      guardianStr.includes(search) || 
+      phoneStr.includes(search);
+
+    const matchStatus = statusFilter === 'ALL' || app.status === statusFilter ||
+      (statusFilter === 'SCHEDULED' && app.status === 'Terjadwal');
+    const matchDoc = docFilter === 'ALL' || app.practitionerId === docFilter || app.doctor === docFilter;
 
     return matchSearch && matchStatus && matchDoc;
   });
@@ -507,6 +513,9 @@ function renderQueueTable() {
   }
 
   filtered.forEach(app => {
+    const guardianName = (app.guardian && app.guardian !== 'undefined') ? app.guardian : (app.parent || 'Wali Pasien');
+    const fileObj = app.file || app.referralFile;
+
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td><strong style="font-size: 16px; color: var(--kappel);">${app.queue}</strong></td>
@@ -516,7 +525,7 @@ function renderQueueTable() {
         <div style="font-size: 11.5px; color: var(--gray-text);">${app.childAge || 'Anak'}</div>
       </td>
       <td>
-        <div>${app.guardian}</div>
+        <div style="font-weight: 500;">${guardianName}</div>
         <div style="font-size: 12px; color: #2E7D32; font-weight: 500;">${app.phone}</div>
       </td>
       <td>
@@ -524,11 +533,24 @@ function renderQueueTable() {
         <div style="font-size: 11.5px; color: var(--gray-text);">${app.session}</div>
       </td>
       <td>
-        <span class="tag-badge">${(app.complaints && app.complaints.length) ? app.complaints.join(', ') : 'Konsultasi'}</span>
+        <div>
+          ${(app.complaints && app.complaints.length) ? app.complaints.map(c => `<span class="tag-badge">${c}</span>`).join(' ') : '<span class="tag-badge">Konsultasi</span>'}
+        </div>
+        ${(app.notes && app.notes !== '-') ? `<div style="font-size: 11px; color: var(--gray-text); margin-top: 3px;" title="${app.notes}"><em>${app.notes}</em></div>` : ''}
+        ${fileObj ? `
+          <button type="button" class="btn-doc-view" data-view-code="${app.code}" title="Klik untuk membuka pratinjau berkas medis">
+            <ion-icon name="document-attach-outline"></ion-icon>
+            <span>Lihat Berkas (${fileObj.name || 'Dokumen'})</span>
+          </button>
+        ` : `
+          <div style="font-size: 11px; color: #94a3b8; display: inline-flex; align-items: center; gap: 3px; margin-top: 4px;">
+            <ion-icon name="document-outline" style="font-size: 12px;"></ion-icon> Tanpa Berkas
+          </div>
+        `}
       </td>
       <td>
         <select class="form-select status-select" style="font-size: 11.5px; padding: 4px 8px;" data-code="${app.code}">
-          <option value="SCHEDULED" ${app.status === 'SCHEDULED' ? 'selected' : ''}>Terjadwal</option>
+          <option value="SCHEDULED" ${['SCHEDULED', 'Terjadwal'].includes(app.status) ? 'selected' : ''}>Terjadwal</option>
           <option value="CHECKED_IN" ${app.status === 'CHECKED_IN' ? 'selected' : ''}>Check-In</option>
           <option value="CALLED" ${app.status === 'CALLED' ? 'selected' : ''}>Dipanggil</option>
           <option value="IN_PROGRESS" ${app.status === 'IN_PROGRESS' ? 'selected' : ''}>Diperiksa</option>
@@ -547,6 +569,14 @@ function renderQueueTable() {
         </div>
       </td>
     `;
+
+    // View Document Action
+    const docBtn = tr.querySelector('[data-view-code]');
+    if (docBtn) {
+      docBtn.addEventListener('click', () => {
+        openDocumentModal(app);
+      });
+    }
 
     // Status change listener
     tr.querySelector('.status-select').addEventListener('change', (e) => {
@@ -589,7 +619,8 @@ function openWhatsAppModal(appointment, defaultTemplate = 'CONFIRM') {
   const recipientInfo = document.getElementById('waRecipientInfo');
   const templateSelect = document.getElementById('waTemplateSelect');
 
-  recipientInfo.innerText = `${appointment.guardian} (Orang tua dari ${appointment.child}) — ${appointment.phone}`;
+  const guardian = (appointment.guardian && appointment.guardian !== 'undefined') ? appointment.guardian : (appointment.parent || 'Wali');
+  recipientInfo.innerText = `${guardian} (Orang tua dari ${appointment.child}) — ${appointment.phone}`;
   templateSelect.value = defaultTemplate;
 
   updateWhatsAppMessage(defaultTemplate);
@@ -602,14 +633,15 @@ function updateWhatsAppMessage(templateKey) {
   const messageBox = document.getElementById('waMessageText');
   const sendBtn = document.getElementById('btnSendWhatsApp');
 
+  const guardian = (app.guardian && app.guardian !== 'undefined') ? app.guardian : (app.parent || 'Bapak/Ibu');
   let text = '';
 
   if (templateKey === 'CALLING') {
-    text = `Halo ${app.guardian},\n\n` +
+    text = `Halo ${guardian},\n\n` +
       `Nomor antrian *${app.queue}* atas nama ananda *${app.child}* telah dipanggil untuk masuk ke ruang periksa *${app.doctor}* di HAS Kids Clinic.\n\n` +
       `Mohon segera menuju ruang konsultasi. Terima kasih.`;
   } else if (templateKey === 'CONFIRM') {
-    text = `Halo ${app.guardian},\n\n` +
+    text = `Halo ${guardian},\n\n` +
       `Terima kasih telah mendaftar di HAS Kids Clinic. Berikut rincian jadwal antrian Anda:\n` +
       `• Kode Booking: *${app.code}*\n` +
       `• Nomor Antrian: *${app.queue}*\n` +
@@ -620,18 +652,18 @@ function updateWhatsAppMessage(templateKey) {
       `Mohon hadir 15 menit sebelum waktu konsultasi untuk verifikasi check-in di meja resepsionis.\n\n` +
       `Salam hangat,\nResepsionis HAS Kids Clinic`;
   } else if (templateKey === 'REMINDER') {
-    text = `Halo ${app.guardian},\n\n` +
+    text = `Halo ${guardian},\n\n` +
       `Mengingatkan kembali jadwal konsultasi ananda *${app.child}* di HAS Kids Clinic besok:\n` +
       `• Dokter: *${app.doctor}*\n` +
       `• Nomor Antrian: *${app.queue}*\n` +
       `• Sesi: *${app.session}*\n\n` +
       `Bila berhalangan hadir, mohon mengonfirmasi kepada kami minimal 3 jam sebelumnya. Terima kasih.`;
   } else if (templateKey === 'HOLD') {
-    text = `Halo ${app.guardian},\n\n` +
+    text = `Halo ${guardian},\n\n` +
       `Kami mengonfirmasi bahwa giliran antrian *${app.queue}* ananda *${app.child}* sempat dilewati karena belum hadir di ruang tunggu.\n\n` +
       `Apakah saat ini sudah berada di klinik? Mohon hubungi resepsionis kami agar nomor antrian dapat dipanggil kembali.`;
   } else {
-    text = `Halo ${app.guardian},\n\n(Tuliskan pesan kustom Anda untuk orang tua pasien di sini)`;
+    text = `Halo ${guardian},\n\n(Tuliskan pesan kustom Anda untuk orang tua pasien di sini)`;
   }
 
   messageBox.value = text;
@@ -660,7 +692,113 @@ if (waBox) {
   });
 }
 
+/* ---------------- DOCUMENT / REFERRAL FILE VIEWER ---------------- */
+function openDocumentModal(appointment) {
+  const file = appointment.file || appointment.referralFile;
+  if (!file || !file.dataUrl) {
+    alert('Berkas tidak ditemukan atau belum diunggah untuk antrian ini.');
+    return;
+  }
+
+  const modal = document.getElementById('modalDocumentViewer');
+  const title = document.getElementById('docViewerTitle');
+  const subtitle = document.getElementById('docViewerSubtitle');
+  const fileName = document.getElementById('docViewerFileName');
+  const fileSize = document.getElementById('docViewerFileSize');
+  const container = document.getElementById('docViewerContainer');
+  const btnDownload = document.getElementById('btnDocDownload');
+  const btnOpenTab = document.getElementById('btnDocOpenTab');
+
+  const guardian = (appointment.guardian && appointment.guardian !== 'undefined') ? appointment.guardian : (appointment.parent || 'Wali');
+
+  if (title) title.innerText = `Berkas Medis: ${appointment.child} (${appointment.code})`;
+  if (subtitle) subtitle.innerText = `Wali: ${guardian} | Praktisi: ${appointment.doctor} | Antrian: ${appointment.queue}`;
+  if (fileName) fileName.innerText = file.name || 'Dokumen Rujukan';
+  if (fileSize) fileSize.innerText = file.compressedSize ? formatBytes(file.compressedSize) : (file.size ? formatBytes(file.size) : 'Tersimpan');
+
+  if (btnDownload) {
+    btnDownload.href = file.dataUrl;
+    btnDownload.download = file.name || `Berkas_${appointment.code}`;
+  }
+
+  if (btnOpenTab) {
+    btnOpenTab.href = file.dataUrl;
+  }
+
+  const isPdf = (file.type && file.type.includes('pdf')) || 
+    (file.name && file.name.toLowerCase().endsWith('.pdf')) || 
+    file.dataUrl.startsWith('data:application/pdf');
+
+  if (container) {
+    if (isPdf) {
+      container.innerHTML = `<iframe src="${file.dataUrl}" style="width: 100%; height: 500px; border: 1px solid var(--border-color); border-radius: 6px;" title="Pratinjau Dokumen PDF"></iframe>`;
+    } else {
+      container.innerHTML = `<img src="${file.dataUrl}" alt="${file.name || 'Pratinjau Berkas'}" style="max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,0.08);">`;
+    }
+  }
+
+  if (modal) modal.classList.add('active');
+}
+
 /* ---------------- WALKIN QUEUE MODAL ---------------- */
+let walkinAttachment = null;
+const walkinFileInput = document.getElementById('walkinFile');
+const walkinFileInfo = document.getElementById('walkinFileInfo');
+
+if (walkinFileInput) {
+  walkinFileInput.addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) {
+      walkinAttachment = null;
+      if (walkinFileInfo) walkinFileInfo.style.display = 'none';
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Ukuran berkas maksimal 5MB.');
+      walkinFileInput.value = '';
+      walkinAttachment = null;
+      if (walkinFileInfo) walkinFileInfo.style.display = 'none';
+      return;
+    }
+
+    if (file.type.startsWith('image/')) {
+      try {
+        const compressed = await compressImage(file, { maxWidth: 1200, maxHeight: 1200, quality: 0.75 });
+        walkinAttachment = {
+          name: file.name,
+          type: file.type,
+          originalSize: file.size,
+          compressedSize: compressed.compressedSize,
+          dataUrl: compressed.dataUrl
+        };
+        if (walkinFileInfo) {
+          walkinFileInfo.style.display = 'block';
+          walkinFileInfo.innerHTML = `<span style="color: #2E7D32;">✓ Foto dikompresi: ${file.name} (${formatBytes(compressed.compressedSize)})</span>`;
+        }
+      } catch (err) {
+        console.warn('Gagal kompresi file walkin:', err);
+      }
+    } else {
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        walkinAttachment = {
+          name: file.name,
+          type: file.type || 'application/pdf',
+          originalSize: file.size,
+          compressedSize: file.size,
+          dataUrl: evt.target.result
+        };
+        if (walkinFileInfo) {
+          walkinFileInfo.style.display = 'block';
+          walkinFileInfo.innerHTML = `<span style="color: #2E7D32;">✓ Dokumen PDF siap: ${file.name} (${formatBytes(file.size)})</span>`;
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+}
+
 const formWalkin = document.getElementById('formWalkin');
 if (formWalkin) {
   formWalkin.addEventListener('submit', (e) => {
@@ -691,6 +829,7 @@ if (formWalkin) {
       session: document.getElementById('walkinSession').value,
       date: new Date().toISOString().split('T')[0],
       complaints: [document.getElementById('walkinComplaints').value.trim() || 'Walk-In Mandiri'],
+      file: walkinAttachment,
       status: 'CHECKED_IN'
     };
 
@@ -698,6 +837,8 @@ if (formWalkin) {
     saveQueue();
     document.getElementById('modalWalkin').classList.remove('active');
     formWalkin.reset();
+    walkinAttachment = null;
+    if (walkinFileInfo) walkinFileInfo.style.display = 'none';
     alert(`Antrian Walk-In ${newApp.queue} berhasil diterbitkan.`);
   });
 }
@@ -1032,20 +1173,26 @@ function exportQueueToCSV() {
     return;
   }
 
-  const headers = ['Nomor Antrian', 'Kode Booking', 'Nama Anak', 'Usia Anak', 'Wali Pasien', 'WhatsApp', 'Praktisi / Dokter', 'Sesi Praktik', 'Tanggal Kunjungan', 'Keluhan', 'Status'];
-  const rows = state.appointments.map(a => [
-    `"${a.queue || ''}"`,
-    `"${a.code || ''}"`,
-    `"${a.child || ''}"`,
-    `"${a.childAge || ''}"`,
-    `"${a.guardian || ''}"`,
-    `"${a.phone || ''}"`,
-    `"${a.doctor || ''}"`,
-    `"${a.session || ''}"`,
-    `"${a.date || ''}"`,
-    `"${(a.complaints || []).join('; ')}"`,
-    `"${a.status || ''}"`
-  ]);
+  const headers = ['Nomor Antrian', 'Kode Booking', 'Nama Anak', 'Usia Anak', 'Wali Pasien', 'WhatsApp', 'Praktisi / Dokter', 'Sesi Praktik', 'Tanggal Kunjungan', 'Keluhan', 'Berkas Medis', 'Status'];
+  const rows = state.appointments.map(a => {
+    const guardian = (a.guardian && a.guardian !== 'undefined') ? a.guardian : (a.parent || '-');
+    const file = a.file || a.referralFile;
+    const fileText = (file && file.name) ? file.name : (file ? 'Ada Lampiran' : 'Tidak Ada');
+    return [
+      `"${a.queue || ''}"`,
+      `"${a.code || ''}"`,
+      `"${a.child || ''}"`,
+      `"${a.childAge || ''}"`,
+      `"${guardian}"`,
+      `"${a.phone || ''}"`,
+      `"${a.doctor || ''}"`,
+      `"${a.session || ''}"`,
+      `"${a.date || ''}"`,
+      `"${(a.complaints || []).join('; ')}"`,
+      `"${fileText}"`,
+      `"${a.status || ''}"`
+    ];
+  });
 
   const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
   const encodedUri = encodeURI(csvContent);

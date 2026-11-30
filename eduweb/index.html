@@ -1035,7 +1035,8 @@
               <div class="form-group" style="margin-top: 14px;">
                 <label class="form-label" for="referralFile">Upload Surat Rujukan / Hasil Pemeriksaan Sebelumnya (Opsional, PDF/JPG/PNG maks. 5MB)</label>
                 <input type="file" id="referralFile" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
-                <span style="font-size: 1.2rem; color: var(--quick-silver);">Dokumen tersimpan aman di sistem privat dan hanya dapat dibuka oleh dokter/psikolog yang bertugas.</span>
+                <div id="referralFileInfo" style="display: none; margin-top: 8px;"></div>
+                <span style="font-size: 1.2rem; color: var(--quick-silver); display: block; margin-top: 4px;">Dokumen tersimpan aman di sistem privat dan hanya dapat dibuka oleh dokter/psikolog yang bertugas.</span>
               </div>
 
               <div class="consent-box">
@@ -1076,6 +1077,10 @@
                   <tr>
                     <td>Estimasi Pelayanan:</td>
                     <td id="voucherEstimatedTime">09:45 WIB</td>
+                  </tr>
+                  <tr>
+                    <td>Lampiran Berkas:</td>
+                    <td id="voucherFileStatus"><span style="color: var(--quick-silver);">-</span></td>
                   </tr>
                   <tr>
                     <td>Lokasi:</td>
@@ -1607,7 +1612,7 @@
   -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/js/supabase-client.js"></script>
-  <script src="./assets/js/script.js" defer></script>
+  <script src="./assets/js/script.js?v=2.4" defer></script>
   <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
   <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
 
