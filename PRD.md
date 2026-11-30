@@ -3,7 +3,7 @@
 
 - **Versi Dokumen:** 1.0
 - **Tanggal:** 27 November 2026
-- **Nama Klinik / Brand Publik:** HAS Agung Sentosa *(Klinik Tumbuh Kembang Anak)*
+- **Nama Klinik / Brand Publik:** HAS Kids Clinic *(Klinik Tumbuh Kembang Anak)*
 - **Referensi Produk:** [klinikpela9.com](https://klinikpela9.com/) (model layanan multidisiplin tumbuh kembang anak, asesmen terpadu sebelum terapi rutin, konten edukatif)
 - **Aset Visual Awal:** Folder lokal [`GAMBAR/`](file:///e:/002%20ALL%20JOBDESK/APLIKASI%20AI/KLINIK%20HAS/GAMBAR) (11 foto interior resmi Klinik Tumbuh Kembang Anak HAS Agung Sentosa)
 

@@ -36,13 +36,13 @@
     <div class="container header-container">
 
       <a href="#top" class="logo" aria-label="Beranda HAS Kids Clinic">
-        <img src="./assets/images/logo.svg" width="180" height="42" alt="Logo HAS Kids Clinic" class="logo-img">
+        <img src="./assets/images/logo.svg" width="220" height="42" alt="Logo HAS Kids Clinic" class="logo-img">
       </a>
 
       <nav class="navbar" data-navbar>
         <div class="wrapper">
           <a href="#top" class="logo">
-            <img src="./assets/images/logo.svg" width="160" height="38" alt="Logo HAS Kids Clinic">
+            <img src="./assets/images/logo.svg" width="200" height="38" alt="Logo HAS Kids Clinic">
           </a>
           <button class="nav-close-btn" aria-label="Tutup Menu" data-nav-toggler>
             <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
@@ -73,6 +73,9 @@
           </li>
           <li class="navbar-item">
             <a href="#kontak" class="navbar-link" data-nav-link>Kontak</a>
+          </li>
+          <li class="navbar-item">
+            <a href="./admin.html" target="_blank" class="navbar-link" style="color: var(--kappel); font-weight: 700;">Portal Admin</a>
           </li>
         </ul>
       </nav>
@@ -113,50 +116,30 @@
           <div class="hero-bg-slide active" data-slide-item>
             <img src="./assets/images/clinic/resepsionis-utama.jpg" width="1920" height="1080" alt="Resepsionis dan Ruang Tunggu HAS Kids Clinic" class="hero-slide-img">
             <div class="hero-slide-scrim"></div>
-            <div class="hero-slide-pill-desktop">
-              <span class="badge-pill badge-sage">Area Resepsionis</span>
-              <span class="slide-pill-text">Ruang Tunggu Tenang & Ramah Anak</span>
-            </div>
           </div>
 
           <!-- Slide 2: Ruang Terapi Okupasi Sensori Integrasi -->
           <div class="hero-bg-slide" data-slide-item>
             <img src="./assets/images/clinic/terapi-okupasi-sensori.jpg" width="1920" height="1080" loading="lazy" alt="Ruang Terapi Okupasi dan Sensori Integrasi" class="hero-slide-img">
             <div class="hero-slide-scrim"></div>
-            <div class="hero-slide-pill-desktop">
-              <span class="badge-pill badge-sage">Sensori Integrasi</span>
-              <span class="slide-pill-text">Stimulasi Sensorik & Motorik Kasar Terpadu</span>
-            </div>
           </div>
 
           <!-- Slide 3: Ruang Psikolog Anak & Konseling -->
           <div class="hero-bg-slide" data-slide-item>
             <img src="./assets/images/clinic/ruang-psikolog-konseling.jpg" width="1920" height="1080" loading="lazy" alt="Ruang Konseling dan Psikolog Anak" class="hero-slide-img">
             <div class="hero-slide-scrim"></div>
-            <div class="hero-slide-pill-desktop">
-              <span class="badge-pill badge-wood">Ruang Psikolog</span>
-              <span class="slide-pill-text">"Kamu Berharga, Kamu Didengar, Kamu Penting"</span>
-            </div>
           </div>
 
           <!-- Slide 4: Ruang Terapi Wicara & Oromotor -->
           <div class="hero-bg-slide" data-slide-item>
             <img src="./assets/images/clinic/terapi-wicara-cermin.jpg" width="1920" height="1080" loading="lazy" alt="Ruang Terapi Wicara dengan Cermin Artikulasi" class="hero-slide-img">
             <div class="hero-slide-scrim"></div>
-            <div class="hero-slide-pill-desktop">
-              <span class="badge-pill badge-coral">Terapi Wicara</span>
-              <span class="slide-pill-text">Stimulasi Bahasa, Artikulasi & Oromotor</span>
-            </div>
           </div>
 
           <!-- Slide 5: Ruang Dokter Spesialis Anak -->
           <div class="hero-bg-slide" data-slide-item>
             <img src="./assets/images/clinic/ruang-dokter.jpg" width="1920" height="1080" loading="lazy" alt="Ruang Pemeriksaan Dokter Spesialis Anak" class="hero-slide-img">
             <div class="hero-slide-scrim"></div>
-            <div class="hero-slide-pill-desktop">
-              <span class="badge-pill badge-sage">Ruang Medis</span>
-              <span class="slide-pill-text">Pemeriksaan Dokter Spesialis Anak Menyeluruh</span>
-            </div>
           </div>
 
         </div>
@@ -574,7 +557,7 @@
             Tenaga ahli kami memiliki kualifikasi resmi, bersertifikasi, dan penuh perhatian dalam mendampingi langkah kecil buah hati Anda.
           </p>
 
-          <ul class="grid-list four-col">
+          <ul class="grid-list four-col" id="practitionerListHome">
 
             <!-- Praktisi 1 -->
             <li>
@@ -1245,7 +1228,7 @@
             Wawasan kredibel dari tim medis dan psikolog kami untuk memandu orang tua dalam mendampingi masa tumbuh kembang anak.
           </p>
 
-          <ul class="grid-list">
+          <ul class="grid-list" id="articleListHome">
 
             <!-- Artikel 1 -->
             <li>
@@ -1555,7 +1538,7 @@
 
         <div class="footer-brand">
           <a href="#top" class="logo">
-            <img src="./assets/images/logo-light.svg" width="220" height="50" alt="Logo HAS Kids Clinic">
+            <img src="./assets/images/logo-light.svg" width="240" height="46" alt="Logo HAS Kids Clinic" class="footer-logo-img">
           </a>
           <p class="footer-brand-text">
             Klinik Tumbuh Kembang Anak multidisiplin terpadu dengan lingkungan yang hangat, aman, dan menenangkan. Kami mendampingi setiap langkah kecil menuju kemajuan buah hati Anda.

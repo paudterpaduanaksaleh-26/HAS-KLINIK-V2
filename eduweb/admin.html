@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal — HAS Kids Clinic</title>
+
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="./favicon.svg" type="image/svg+xml">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Admin Styles -->
+  <link rel="stylesheet" href="./assets/css/admin.css?v=2.3">
+
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./assets/js/supabase-client.js"></script>
+</head>
+
+<body>
+
+  <!-- ================= AUTH VIEW ================= -->
+  <div id="loginView" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <img src="./assets/images/logo.svg" width="220" height="42" alt="Logo HAS Kids Clinic" class="auth-logo">
+        <h1 class="auth-title">Portal Manajemen Klinik</h1>
+        <p class="auth-sub">Masuk untuk mengelola antrian, dokter, dan artikel</p>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="form-group">
+          <label for="adminEmail" class="form-label">Email Resepsionis / Admin</label>
+          <input type="email" id="adminEmail" class="form-input" placeholder="admin@haskidsclinic.com" required value="admin@haskidsclinic.com">
+        </div>
+
+        <div class="form-group">
+          <label for="adminPassword" class="form-label">Kata Sandi</label>
+          <input type="password" id="adminPassword" class="form-input" placeholder="••••••••" required value="admin123">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          <span>Masuk ke Dashboard</span>
+          <ion-icon name="log-in-outline"></ion-icon>
+        </button>
+
+        <p class="auth-note">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+          Sistem Terproteksi — Kepatuhan UU PDP Data Rekam Medis
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= APP VIEW ================= -->
+  <div id="appView" class="app-wrapper" style="display: none;">
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header" style="display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 10px !important;">
+        <div class="sidebar-brand" style="display: block; width: 100%;">
+          <img src="./assets/images/logo-light.svg" width="180" height="34" alt="Logo HAS Kids Clinic" class="sidebar-logo">
+        </div>
+        <div class="sidebar-portal-tag" style="display: inline-flex; align-items: center; gap: 7px; margin-top: 2px;">
+          <span class="status-indicator-dot"></span>
+          <span class="portal-tag-text">Staff Management Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- Group 1: Antrian & Operasional -->
+        <div class="nav-group">
+          <span class="nav-group-title">Operasional & Antrian</span>
+          
+          <button class="nav-btn active" data-tab="tabDashboard">
+            <span class="nav-icon-wrap"><ion-icon name="grid-outline"></ion-icon></span>
+            <span class="nav-label">Dashboard Antrian</span>
+          </button>
+
+          <button class="nav-btn" data-tab="tabAppointments">
+            <span class="nav-icon-wrap"><ion-icon name="calendar-outline"></ion-icon></span>
+            <span class="nav-label">Daftar Pasien & Antrian</span>
+            <span class="nav-count" id="pendingQueueCount">0</span>
+          </button>
+        </div>
+
+        <!-- Group 2: Klinis & Konten -->
+        <div class="nav-group">
+          <span class="nav-group-title">Klinis & Konten</span>
+
+          <button class="nav-btn" data-tab="tabDoctors">
+            <span class="nav-icon-wrap"><ion-icon name="medkit-outline"></ion-icon></span>
+            <span class="nav-label">Dokter & Psikolog</span>
+          </button>
+
+          <button class="nav-btn" data-tab="tabArticles">
+            <span class="nav-icon-wrap"><ion-icon name="newspaper-outline"></ion-icon></span>
+            <span class="nav-label">Artikel Parenting</span>
+          </button>
+
+          <button class="nav-btn" data-tab="tabSlides">
+            <span class="nav-icon-wrap"><ion-icon name="images-outline"></ion-icon></span>
+            <span class="nav-label">Foto Slide Beranda</span>
+          </button>
+        </div>
+
+        <!-- Group 3: Pengaturan -->
+        <div class="nav-group">
+          <span class="nav-group-title">Sistem & Identitas</span>
+
+          <button class="nav-btn" data-tab="tabSettings">
+            <span class="nav-icon-wrap"><ion-icon name="settings-outline"></ion-icon></span>
+            <span class="nav-label">Pengaturan Klinik</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-user-card">
+          <div class="user-avatar-wrap">
+            <div class="user-avatar">AR</div>
+            <span class="user-online-dot" title="Online"></span>
+          </div>
+          <div class="user-details">
+            <p class="admin-name" id="displayAdminName">Admin Resepsionis</p>
+            <p class="admin-email" id="displayAdminEmail">admin@haskidsclinic.com</p>
+          </div>
+        </div>
+
+        <div class="sidebar-actions">
+          <a href="./index.html" target="_blank" class="btn-sidebar-link" title="Buka Website Publik">
+            <ion-icon name="globe-outline"></ion-icon>
+            <span>Lihat Website</span>
+          </a>
+          <button id="logoutBtn" class="btn-sidebar-logout" title="Keluar">
+            <ion-icon name="log-out-outline"></ion-icon>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- Topbar Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h2 class="page-title" id="pageTitle">Dashboard Antrian Hari Ini</h2>
+          <p class="page-subtitle" id="pageSubtitle">Pantau giliran periksa, status kedatangan, dan hubungi wali pasien</p>
+        </div>
+
+        <div class="topbar-right">
+          <span class="live-indicator">
+            <span class="static-dot"></span> Live Real-Time
+          </span>
+          <button class="btn btn-outline btn-sm" id="btnRefreshData">
+            <ion-icon name="refresh-outline"></ion-icon>
+            <span>Refresh</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="btnOpenWalkinModal">
+            <ion-icon name="person-add-outline"></ion-icon>
+            <span>+ Antrian Walk-In</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-body">
+
+        <!-- ================= TAB 1: DASHBOARD ================= -->
+        <section id="tabDashboard" class="tab-pane active">
+          <!-- KPI Metrics Row -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon icon-sage">
+                <ion-icon name="calendar-outline"></ion-icon>
+              </div>
+              <div>
+                <p class="kpi-label">Total Antrian Hari Ini</p>
+                <h3 class="kpi-val" id="metricTotal">0</h3>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon icon-wood">
+                <ion-icon name="time-outline"></ion-icon>
+              </div>
+              <div>
+                <p class="kpi-label">Menunggu Dipanggil</p>
+                <h3 class="kpi-val" id="metricWaiting">0</h3>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon icon-coral">
+                <ion-icon name="pulse-outline"></ion-icon>
+              </div>
+              <div>
+                <p class="kpi-label">Sedang Diperiksa</p>
+                <h3 class="kpi-val" id="metricInRoom">0</h3>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon icon-green">
+                <ion-icon name="checkmark-done-circle-outline"></ion-icon>
+              </div>
+              <div>
+                <p class="kpi-label">Selesai Konsultasi</p>
+                <h3 class="kpi-val" id="metricCompleted">0</h3>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Live Queue Control Board -->
+          <div class="section-block">
+            <div class="block-header">
+              <h3 class="block-title">Kontrol Antrian Cepat per Ruang Praktisi</h3>
+              <p class="block-sub">Panggil giliran, tahan (hold), dan selesaikan konsultasi pasien</p>
+            </div>
+
+            <div class="practitioner-queue-grid" id="practitionerControlGrid">
+              <!-- Dynamically populated from JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 2: APPOINTMENTS ================= -->
+        <section id="tabAppointments" class="tab-pane">
+          <div class="section-block">
+            <!-- Filter Toolbar -->
+            <div class="filter-toolbar">
+              <div class="search-box">
+                <ion-icon name="search-outline"></ion-icon>
+                <input type="text" id="filterSearch" placeholder="Cari Kode Booking, Nama Anak, atau No. WA...">
+              </div>
+
+              <div class="filter-selects">
+                <select id="filterStatus" class="form-select">
+                  <option value="ALL">Semua Status</option>
+                  <option value="SCHEDULED">Terjadwal</option>
+                  <option value="CHECKED_IN">Check-In</option>
+                  <option value="CALLED">Dipanggil</option>
+                  <option value="IN_PROGRESS">Sedang Diperiksa</option>
+                  <option value="COMPLETED">Selesai</option>
+                  <option value="CANCELLED">Dibatalkan</option>
+                </select>
+
+                <select id="filterPractitioner" class="form-select">
+                  <option value="ALL">Semua Tenaga Ahli</option>
+                </select>
+
+                <input type="date" id="filterDate" class="form-select">
+
+                <button class="btn btn-outline btn-sm" id="btnExportCSV" title="Ekspor Rekap Data Pasien ke Format CSV/Excel">
+                  <ion-icon name="download-outline"></ion-icon>
+                  <span>Ekspor CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Queue Data Table -->
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No. Antrian</th>
+                    <th>Kode Booking</th>
+                    <th>Data Anak</th>
+                    <th>Wali & WhatsApp</th>
+                    <th>Praktisi & Sesi</th>
+                    <th>Keluhan</th>
+                    <th>Status</th>
+                    <th>Aksi & Hubungi</th>
+                  </tr>
+                </thead>
+                <tbody id="queueTableBody">
+                  <!-- Populated from JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 3: DOCTORS & PSYCHOLOGISTS ================= -->
+        <section id="tabDoctors" class="tab-pane">
+          <div class="section-block">
+            <div class="block-header-action">
+              <div>
+                <h3 class="block-title">Direktori Tenaga Ahli (Dokter & Psikolog)</h3>
+                <p class="block-sub">Kelola profil, foto, kualifikasi gelar, dan area fokus penanganan klinis</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnOpenDoctorModal">
+                <ion-icon name="add-circle-outline"></ion-icon>
+                <span>+ Tambah Tenaga Ahli</span>
+              </button>
+            </div>
+
+            <div class="doctor-cards-grid" id="doctorCardsGrid">
+              <!-- Populated from JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 4: ARTICLES ================= -->
+        <section id="tabArticles" class="tab-pane">
+          <div class="section-block">
+            <div class="block-header-action">
+              <div>
+                <h3 class="block-title">Manajemen Artikel & Edukasi Parenting</h3>
+                <p class="block-sub">Publikasikan panduan tumbuh kembang, stimulasi, dan wawasan psikologi anak</p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btnOpenArticleModal">
+                <ion-icon name="add-circle-outline"></ion-icon>
+                <span>+ Tulis Artikel Baru</span>
+              </button>
+            </div>
+
+            <div class="article-cards-grid" id="articleCardsGrid">
+              <!-- Populated from JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB: HERO SLIDESHOW ================= -->
+        <section id="tabSlides" class="tab-pane">
+          <div class="section-block">
+            <div class="block-header-action">
+              <div>
+                <h3 class="block-title">Kelola Foto Slide Beranda (Hero Slideshow)</h3>
+                <p class="block-sub">Ubah atau unggah foto latar belakang slideshow layar utama website. Gambar berotasi otomatis di beranda pengunjung tanpa label ruang.</p>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button class="btn btn-outline btn-sm" id="btnResetSlides">
+                  <ion-icon name="refresh-outline"></ion-icon>
+                  <span>Reset Slide Default</span>
+                </button>
+                <button class="btn btn-primary btn-sm" id="btnOpenSlideModal">
+                  <ion-icon name="add-circle-outline"></ion-icon>
+                  <span>+ Tambah Foto Slide</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="slides-admin-grid" id="slidesAdminGrid">
+              <!-- Populated from JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TAB 5: CLINIC SETTINGS ================= -->
+        <section id="tabSettings" class="tab-pane">
+          <div class="section-block">
+            <div class="block-header">
+              <h3 class="block-title">Pengaturan Identitas & Kontak Klinik</h3>
+              <p class="block-sub">Perbarui nama klinik, logo, nomor WhatsApp resmi, dan alamat fisik klinik secara langsung</p>
+            </div>
+
+            <form id="formClinicSettings" style="max-width: 680px;">
+              <div class="form-group">
+                <label class="form-label" for="settingClinicName">Nama Resmi Klinik <span class="req">*</span></label>
+                <input type="text" id="settingClinicName" class="form-input" required placeholder="Contoh: HAS Kids Clinic">
+              </div>
+
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label class="form-label" for="settingWhatsapp">Nomor WhatsApp Resmi (CS/Resepsionis) <span class="req">*</span></label>
+                  <input type="text" id="settingWhatsapp" class="form-input" required placeholder="Contoh: 081234567890 atau 6281234567890">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="settingPhone">Nomor Telepon Kantor / Hotline</label>
+                  <input type="text" id="settingPhone" class="form-input" placeholder="(021) 12345678">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="settingAddress">Alamat Lengkap Klinik <span class="req">*</span></label>
+                <textarea id="settingAddress" class="form-input" rows="3" required placeholder="Masukkan alamat lengkap gedung/ruko klinik..."></textarea>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="form-group">
+                  <label class="form-label" for="settingHours">Jam Operasional</label>
+                  <input type="text" id="settingHours" class="form-input" placeholder="Senin – Sabtu: 08:00 – 18:00 WIB">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="settingEmail">Email Resmi Klinik</label>
+                  <input type="email" id="settingEmail" class="form-input" placeholder="kontak@haskidsclinic.com">
+                </div>
+              </div>
+
+              <!-- Logo Customization -->
+              <div class="form-group" style="padding-top: 14px; border-top: 1px solid var(--border-color);">
+                <label class="form-label">Logo Klinik (Pratinjau Saat Ini)</label>
+                <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 12px; padding: 14px; background: var(--gray-light); border-radius: var(--radius-sm);">
+                  <div style="background: #fff; padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                    <img id="settingLogoPreview" src="./assets/images/logo.svg" alt="Preview Logo" style="max-height: 40px; width: auto;">
+                  </div>
+                  <div>
+                    <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+                      <ion-icon name="cloud-upload-outline"></ion-icon>
+                      <span>Upload File Logo Baru</span>
+                      <input type="file" id="settingLogoFile" accept="image/*,.svg" style="display: none;">
+                    </label>
+                    <p style="font-size: 13px; color: var(--gray-text); margin-top: 6px;">Format rekomendasi: SVG, PNG transparan — otomatis dioptimalkan</p>
+                    <div id="logoCompressInfo" style="display: none; margin-top: 6px;"></div>
+                  </div>
+                </div>
+                <input type="hidden" id="settingLogoUrl" value="./assets/images/logo.svg">
+              </div>
+
+              <div style="margin-top: 24px; display: flex; gap: 12px;">
+                <button type="submit" class="btn btn-primary">
+                  <ion-icon name="save-outline"></ion-icon>
+                  <span>Simpan Pengaturan Klinik</span>
+                </button>
+                <button type="button" class="btn btn-outline" id="btnResetSettings">
+                  <span>Reset Default</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal: Tambah Antrian Walk-In -->
+  <div class="modal" id="modalWalkin">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Tambah Antrian Pasien Walk-In</h3>
+          <button class="modal-close" data-close-modal="modalWalkin">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+        <form id="formWalkin" class="modal-body">
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label class="form-label" for="walkinPractitioner">Pilih Dokter/Psikolog <span class="req">*</span></label>
+              <select id="walkinPractitioner" class="form-input" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="walkinSession">Pilihan Sesi <span class="req">*</span></label>
+              <select id="walkinSession" class="form-input" required>
+                <option value="Sesi Pagi (09:00 - 12:00)">Sesi Pagi (09:00 - 12:00)</option>
+                <option value="Sesi Siang (13:00 - 16:00)">Sesi Siang (13:00 - 16:00)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label class="form-label" for="walkinChildName">Nama Lengkap Anak <span class="req">*</span></label>
+              <input type="text" id="walkinChildName" class="form-input" required placeholder="Contoh: Ananda Bintang">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="walkinChildAge">Usia Anak <span class="req">*</span></label>
+              <input type="text" id="walkinChildAge" class="form-input" required placeholder="Contoh: 3 Tahun 2 Bulan">
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label class="form-label" for="walkinGuardianName">Nama Orang Tua / Wali <span class="req">*</span></label>
+              <input type="text" id="walkinGuardianName" class="form-input" required placeholder="Contoh: Ibu Rina">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="walkinWhatsapp">Nomor WhatsApp Aktif <span class="req">*</span></label>
+              <input type="tel" id="walkinWhatsapp" class="form-input" required placeholder="081234567890">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="walkinComplaints">Fokus Keluhan Singkat</label>
+            <input type="text" id="walkinComplaints" class="form-input" placeholder="Contoh: Speech Delay, Belum Merespons Panggilan">
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" data-close-modal="modalWalkin">Batal</button>
+            <button type="submit" class="btn btn-primary">
+              <ion-icon name="checkmark-outline"></ion-icon> Terbitkan Antrian
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah/Edit Dokter -->
+  <div class="modal" id="modalDoctor">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title" id="doctorModalTitle">Tambah Profil Tenaga Ahli</h3>
+          <button class="modal-close" data-close-modal="modalDoctor">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+        <form id="formDoctor" class="modal-body">
+          <input type="hidden" id="doctorId">
+          
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label class="form-label" for="doctorName">Nama Lengkap & Gelar <span class="req">*</span></label>
+              <input type="text" id="doctorName" class="form-input" required placeholder="Contoh: dr. Amanda Sp.A (K)">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="doctorCategory">Profesi <span class="req">*</span></label>
+              <select id="doctorCategory" class="form-input" required>
+                <option value="DOCTOR">Dokter Spesialis Anak</option>
+                <option value="PSYCHOLOGIST">Psikolog Klinis / Pendidikan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="doctorTitle">Jabatan / Sub-Spesialisasi <span class="req">*</span></label>
+            <input type="text" id="doctorTitle" class="form-input" required placeholder="Contoh: Dokter Spesialis Anak (Konsultan Tumbuh Kembang)">
+          </div>
+
+          <!-- Upload & Preview Foto Dokter -->
+          <div class="form-group">
+            <label class="form-label">Foto Profil Dokter/Psikolog</label>
+            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 10px; padding: 12px; background: var(--gray-light); border-radius: var(--radius-sm);">
+              <img id="doctorPhotoPreview" src="./assets/images/clinic/ruang-dokter.jpg" alt="Preview Foto Dokter" style="width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--kappel);">
+              <div>
+                <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+                  <ion-icon name="image-outline"></ion-icon>
+                  <span>Pilih File Foto Baru</span>
+                  <input type="file" id="doctorPhotoFile" accept="image/*" style="display: none;">
+                </label>
+                <p style="font-size: 13px; color: var(--gray-text); margin-top: 4px;">Pilih foto dari komputer (JPG, PNG, WebP) — otomatis dikompresi hemat storage</p>
+                <div id="doctorCompressInfo" style="display: none; margin-top: 6px;"></div>
+              </div>
+            </div>
+            <input type="text" id="doctorPhoto" class="form-input" placeholder="./assets/images/clinic/... atau paste URL gambar">
+          </div>
+
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label class="form-label" for="doctorDays">Hari Praktik <span class="req">*</span></label>
+              <input type="text" id="doctorDays" class="form-input" required placeholder="Contoh: Senin, Rabu, Jumat (09:00 - 15:00)">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="doctorFocus">Area Fokus / Tag</label>
+              <input type="text" id="doctorFocus" class="form-input" placeholder="Speech Delay, ADHD, Autisme, Motorik">
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" data-close-modal="modalDoctor">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Profil</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah/Edit Artikel -->
+  <div class="modal" id="modalArticle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title" id="articleModalTitle">Tulis Artikel Baru</h3>
+          <button class="modal-close" data-close-modal="modalArticle">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+        <form id="formArticle" class="modal-body">
+          <input type="hidden" id="articleId">
+
+          <div class="form-group">
+            <label class="form-label" for="articleTitle">Judul Artikel <span class="req">*</span></label>
+            <input type="text" id="articleTitle" class="form-input" required placeholder="Contoh: Mengenal Red Flags Speech Delay pada Balita">
+          </div>
+
+          <div class="form-row two-col">
+            <div class="form-group">
+              <label class="form-label" for="articleCategory">Kategori <span class="req">*</span></label>
+              <select id="articleCategory" class="form-input" required>
+                <option value="Tumbuh Kembang Anak">Tumbuh Kembang Anak</option>
+                <option value="Psikologi & Parenting">Psikologi & Parenting</option>
+                <option value="Terapi & Stimulasi">Terapi & Stimulasi</option>
+                <option value="Kabar Klinik">Kabar Klinik</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Cover Artikel</label>
+              <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 8px;">
+                <img id="articlePhotoPreview" src="./assets/images/clinic/terapi-wicara-peran.jpg" alt="Preview Cover" style="width: 72px; height: 48px; border-radius: 4px; object-fit: cover; border: 1px solid var(--border-color);">
+                <div>
+                  <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+                    <ion-icon name="image-outline"></ion-icon>
+                    <span>Upload Foto Cover</span>
+                    <input type="file" id="articlePhotoFile" accept="image/*" style="display: none;">
+                  </label>
+                  <div id="articleCompressInfo" style="display: none; margin-top: 4px;"></div>
+                </div>
+              </div>
+              <input type="text" id="articleImage" class="form-input" placeholder="./assets/images/clinic/... atau URL">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="articleExcerpt">Ringkasan Singkat (Excerpt) <span class="req">*</span></label>
+            <textarea id="articleExcerpt" class="form-input" rows="3" required placeholder="Ringkasan 1-2 kalimat untuk preview di kartu artikel..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="articleContent">Isi Konten Artikel <span class="req">*</span></label>
+            <textarea id="articleContent" class="form-input" rows="8" required placeholder="Tuliskan isi artikel edukasi di sini..."></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" data-close-modal="modalArticle">Batal</button>
+            <button type="submit" class="btn btn-primary">Publikasikan Artikel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Template WhatsApp Hubungi Wali -->
+  <div class="modal" id="modalWhatsApp">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">Hubungi Orang Tua / Pasien via WhatsApp</h3>
+          <button class="modal-close" data-close-modal="modalWhatsApp">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label">Tujuan Penerima</label>
+            <p id="waRecipientInfo" style="font-weight: 600; color: var(--eerie-black-1); font-size: 1.5rem;"></p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="waTemplateSelect">Pilih Template Pesan Cepat</label>
+            <select id="waTemplateSelect" class="form-input">
+              <option value="CALLING">Panggilan Giliran (Segera Masuk Ruang)</option>
+              <option value="CONFIRM">Konfirmasi Booking & Pengingat Jadwal</option>
+              <option value="REMINDER">Pengingat H-1 Jadwal Konsultasi</option>
+              <option value="HOLD">Konfirmasi Pasien Belum Hadir / Terlambat</option>
+              <option value="CUSTOM">Pesan Kustom Bebas</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="waMessageText">Isi Pesan WhatsApp</label>
+            <textarea id="waMessageText" class="form-input" rows="6"></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" data-close-modal="modalWhatsApp">Tutup</button>
+            <a id="btnSendWhatsApp" href="#" target="_blank" class="btn btn-primary btn-wa">
+              <ion-icon name="logo-whatsapp"></ion-icon>
+              <span>Kirim Pesan WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah/Ubah Foto Slide Beranda -->
+  <div class="modal" id="modalSlide">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title" id="slideModalTitle">Ubah Foto Slide Beranda</h3>
+          <button class="modal-close" data-close-modal="modalSlide">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </div>
+        <form id="formSlide" class="modal-body">
+          <input type="hidden" id="slideId">
+
+          <!-- Upload & Preview Slide -->
+          <div class="form-group">
+            <label class="form-label">Pratinjau Foto Slide</label>
+            <div style="margin-bottom: 12px; background: var(--gray-light); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); text-align: center;">
+              <img id="slidePhotoPreview" src="./assets/images/clinic/resepsionis-utama.jpg" alt="Preview Slide" style="max-height: 200px; width: 100%; object-fit: cover; border-radius: 6px; border: 1px solid var(--border-color);">
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+              <label class="btn btn-outline btn-sm" style="cursor: pointer;">
+                <ion-icon name="image-outline"></ion-icon>
+                <span>Pilih File Foto Baru</span>
+                <input type="file" id="slidePhotoFile" accept="image/*" style="display: none;">
+              </label>
+              <span style="font-size: 12px; color: var(--gray-text);">Pilih foto dari komputer (JPG, PNG, WebP) — otomatis dikompresi</span>
+            </div>
+            <div id="slideCompressInfo" style="display: none; margin-bottom: 10px;"></div>
+
+            <label class="form-label" for="slidePhotoUrl">Atau Masukkan URL / Path Gambar</label>
+            <input type="text" id="slidePhotoUrl" class="form-input" placeholder="./assets/images/clinic/..." required>
+          </div>
+
+          <div class="modal-footer" style="padding-top: 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="button" class="btn btn-outline" data-close-modal="modalSlide">Batal</button>
+            <button type="submit" class="btn btn-primary">
+              <ion-icon name="save-outline"></ion-icon>
+              <span>Simpan Foto Slide</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+  <script src="./assets/js/admin.js?v=2.3"></script>
+
+</body>
+
+</html>

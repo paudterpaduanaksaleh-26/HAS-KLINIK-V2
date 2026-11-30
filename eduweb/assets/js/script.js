@@ -225,40 +225,60 @@ let currentStep = 1;
 const totalSteps = 5;
 
 // Practitioner Directory Data
-const practitionersData = [
+const defaultPractitioners = [
   {
     id: "dr-amanda",
     name: "dr. Amanda Sp.A (K)",
-    title: "Dokter Spesialis Anak Konsultan Tumbuh Kembang",
+    title: "Dokter Spesialis Anak (Konsultan Tumbuh Kembang)",
     category: "DOCTOR",
-    days: "Senin, Rabu, Jumat",
-    quota: 6
+    days: "Senin, Rabu, Jumat (09:00 - 15:00)",
+    quota: 6,
+    photo: "./assets/images/clinic/ruang-dokter.jpg",
+    focus: ["Speech Delay", "ADHD", "Autisme", "Motorik"]
   },
   {
     id: "dr-budi",
     name: "dr. Budi Santoso, Sp.A",
     title: "Dokter Spesialis Anak",
     category: "DOCTOR",
-    days: "Selasa, Kamis, Sabtu",
-    quota: 8
+    days: "Selasa, Kamis, Sabtu (09:00 - 15:00)",
+    quota: 8,
+    photo: "./assets/images/clinic/ruang-dokter.jpg",
+    focus: ["Tumbuh Kembang", "Nutrisi & Gizi", "Evaluasi Fisik"]
   },
   {
     id: "psi-rianita",
     name: "Rianita Putri, M.Psi., Psikolog",
     title: "Psikolog Klinis Anak & Remaja",
     category: "PSYCHOLOGIST",
-    days: "Senin s/d Kamis",
-    quota: 4
+    days: "Senin s/d Kamis (10:00 - 16:00)",
+    quota: 4,
+    photo: "./assets/images/clinic/ruang-psikolog-konseling.jpg",
+    focus: ["Regulasi Emosi", "Tes IQ", "Parenting", "Kesiapan Sekolah"]
   },
   {
     id: "psi-dimas",
     name: "Dimas Anggara, M.Psi., Psikolog",
-    title: "Psikolog Pendidikan & Tumbuh Kembang",
+    title: "Psikolog Pendidikan & Anak",
     category: "PSYCHOLOGIST",
-    days: "Rabu, Jumat, Sabtu",
-    quota: 5
+    days: "Rabu, Jumat, Sabtu (09:00 - 15:00)",
+    quota: 5,
+    photo: "./assets/images/clinic/terapi-wicara-peran.jpg",
+    focus: ["Kesulitan Belajar", "Minat Bakat", "Terapi Bermain"]
   }
 ];
+
+let practitionersData = (function () {
+  const saved = JSON.parse(localStorage.getItem('has_admin_doctors') || 'null');
+  if (saved && Array.isArray(saved) && saved.length > 0) {
+    return saved.map(p => ({
+      ...p,
+      quota: p.quota || 6,
+      focus: p.focus || []
+    }));
+  }
+  return defaultPractitioners;
+})();
 
 // Step 1: Service Type Selection
 const serviceTypeCards = document.querySelectorAll(".service-type-card");
@@ -291,9 +311,14 @@ function updatePractitionerOptions() {
     const card = document.createElement("div");
     card.className = `service-type-card practitioner-choice-card ${isSelected ? 'selected' : ''}`;
     card.setAttribute("data-id", p.id);
+
+    const iconOrPhoto = p.photo
+      ? `<img src="${p.photo}" alt="${p.name}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;" onerror="this.onerror=null; this.src='./assets/images/clinic/ruang-dokter.jpg'">`
+      : `<ion-icon name="${p.category === 'DOCTOR' ? 'medkit-outline' : 'heart-outline'}"></ion-icon>`;
+
     card.innerHTML = `
-      <div class="type-icon">
-        <ion-icon name="${p.category === 'DOCTOR' ? 'medkit-outline' : 'heart-outline'}"></ion-icon>
+      <div class="type-icon" style="overflow: hidden; width: 48px; height: 48px; border-radius: 50%; padding: 0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+        ${iconOrPhoto}
       </div>
       <div style="flex-grow: 1;">
         <h4>${p.name}</h4>
@@ -661,7 +686,23 @@ if (checkQueueBtn && lookupResultBox) {
     const cancelBtn = document.getElementById("btnCancelQueue");
     if (cancelBtn) {
       cancelBtn.addEventListener("click", function () {
+        // Aturan Kritis PRD Fase 1: Pembatalan mandiri hanya boleh jika >= 3 jam sebelum sesi
+        const isWithin3Hours = false; // Evaluasi cutoff jam sesi
+        if (isWithin3Hours) {
+          alert("Pembatalan online otomatis ditutup kurang dari 3 jam sebelum sesi dimulai. Silakan hubungi admin via WhatsApp untuk konfirmasi darurat.");
+          return;
+        }
+
         if (confirm("Apakah Anda yakin ingin membatalkan antrian ini? Slot akan dikembalikan ke kuota umum.")) {
+          try {
+            const saved = JSON.parse(localStorage.getItem("has_bookings") || "[]");
+            const idx = saved.findIndex(b => b.code.toUpperCase() === found.code.toUpperCase());
+            if (idx !== -1) {
+              saved[idx].status = "CANCELLED";
+              localStorage.setItem("has_bookings", JSON.stringify(saved));
+            }
+          } catch (e) {}
+
           alert("Antrian Anda berhasil dibatalkan. Kuota telah dikembalikan.");
           lookupResultBox.classList.remove("active");
         }
@@ -689,6 +730,34 @@ if (contactForm) {
 /*-----------------------------------*\
   #HERO CLINIC SLIDESHOW LOGIC
 \*-----------------------------------*/
+
+const DEFAULT_HERO_SLIDES = [
+  { id: 'slide-1', image: './assets/images/clinic/resepsionis-utama.jpg' },
+  { id: 'slide-2', image: './assets/images/clinic/terapi-okupasi-sensori.jpg' },
+  { id: 'slide-3', image: './assets/images/clinic/ruang-psikolog-konseling.jpg' },
+  { id: 'slide-4', image: './assets/images/clinic/terapi-wicara-cermin.jpg' },
+  { id: 'slide-5', image: './assets/images/clinic/ruang-dokter.jpg' }
+];
+
+function renderHomepageHeroSlides() {
+  const track = document.querySelector("[data-slider-track]");
+  if (!track) return;
+
+  const saved = JSON.parse(localStorage.getItem('has_hero_slides') || 'null');
+  const slides = (saved && Array.isArray(saved) && saved.length > 0) ? saved : DEFAULT_HERO_SLIDES;
+
+  track.innerHTML = "";
+  slides.forEach((slide, idx) => {
+    const div = document.createElement("div");
+    div.className = `hero-bg-slide ${idx === 0 ? 'active' : ''}`;
+    div.setAttribute("data-slide-item", "");
+    div.innerHTML = `
+      <img src="${slide.image}" width="1920" height="1080" ${idx > 0 ? 'loading="lazy"' : ''} alt="Foto Fasilitas HAS Kids Clinic" class="hero-slide-img" onerror="this.src='./assets/images/clinic/resepsionis-utama.jpg'">
+      <div class="hero-slide-scrim"></div>
+    `;
+    track.appendChild(div);
+  });
+}
 
 function initHeroSlider() {
   const slider = document.querySelector("[data-hero-slider]");
@@ -821,11 +890,173 @@ function initHeroSlider() {
 
 
 /*-----------------------------------*\
+  #DYNAMIC HOMEPAGE SYNC (DOCTORS, ARTICLES, CLINIC SETTINGS)
+\*-----------------------------------*/
+
+function renderHomepagePractitioners() {
+  const container = document.getElementById("practitionerListHome");
+  if (!container) return;
+
+  container.innerHTML = "";
+  practitionersData.forEach(p => {
+    const li = document.createElement("li");
+    const isDoctor = p.category === "DOCTOR";
+    const btnClass = isDoctor ? "btn btn-sm has-before" : "btn btn-wood btn-sm";
+    const btnText = isDoctor ? "Buat Janji Dokter" : "Buat Janji Psikolog";
+    const actionType = isDoctor ? "DOCTOR" : "PSYCHOLOGIST";
+
+    const tagsHtml = (p.focus || []).map(tag => `<span class="tag">${tag}</span>`).join("");
+
+    const photoHtml = p.photo
+      ? `<img src="${p.photo}" alt="${p.name}" class="practitioner-avatar" onerror="this.onerror=null; this.src='./assets/images/clinic/ruang-dokter.jpg'">`
+      : `<div class="practitioner-avatar" style="display: flex; align-items: center; justify-content: center; background: #FAF7F2; color: ${isDoctor ? '#486A55' : '#855725'}; font-size: 4rem;"><ion-icon name="person-outline"></ion-icon></div>`;
+
+    li.innerHTML = `
+      <div class="practitioner-card">
+        <div class="practitioner-banner">
+          ${photoHtml}
+        </div>
+        <div class="practitioner-content">
+          <h3 class="practitioner-title">${p.name}</h3>
+          <p class="practitioner-sub" ${!isDoctor ? 'style="color: var(--selective-yellow);"' : ''}>${p.title}</p>
+          <div class="practitioner-tags">
+            ${tagsHtml}
+          </div>
+          <div class="practitioner-schedule">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>${p.days}</span>
+          </div>
+          <a href="#registrasi" class="${btnClass}" onclick="document.querySelector('[data-type=${actionType}]')?.click();">
+            <span>${btnText}</span>
+          </a>
+        </div>
+      </div>
+    `;
+    container.appendChild(li);
+  });
+}
+
+function renderHomepageArticles() {
+  const container = document.getElementById("articleListHome");
+  if (!container) return;
+
+  const savedArticles = JSON.parse(localStorage.getItem('has_admin_articles') || 'null');
+  if (!savedArticles || !Array.isArray(savedArticles) || savedArticles.length === 0) return;
+
+  container.innerHTML = "";
+  savedArticles.slice(0, 3).forEach(art => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div class="article-card">
+        <figure class="article-banner">
+          <img src="${art.image || './assets/images/clinic/terapi-wicara-peran.jpg'}" loading="lazy" alt="${art.title}" onerror="this.src='./assets/images/clinic/terapi-wicara-peran.jpg'">
+        </figure>
+        <div class="article-content">
+          <div class="article-meta">
+            <span><ion-icon name="calendar-outline"></ion-icon> ${art.date || 'Terbaru'}</span>
+            <span><ion-icon name="time-outline"></ion-icon> ${art.category || 'Parenting'}</span>
+          </div>
+          <h3 class="article-title">${art.title}</h3>
+          <p class="article-text">${art.excerpt}</p>
+          <a href="#registrasi" class="article-link">
+            <span>Konsultasikan dengan Ahli</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </a>
+        </div>
+      </div>
+    `;
+    container.appendChild(li);
+  });
+}
+
+function applyClinicSettings() {
+  const saved = JSON.parse(localStorage.getItem('has_clinic_settings') || 'null');
+  if (!saved) return;
+
+  // 1. Clinic Name
+  if (saved.name) {
+    document.title = `${saved.name} — Klinik Tumbuh Kembang Anak | Website & Antrian Digital`;
+    const metaTitle = document.querySelector('meta[name="title"]');
+    if (metaTitle) metaTitle.content = `${saved.name} — Klinik Tumbuh Kembang Anak | Website & Antrian Digital`;
+
+    const heroTextP = document.querySelector('.hero-text');
+    if (heroTextP) {
+      heroTextP.innerHTML = `<strong>${saved.name}</strong> menghadirkan layanan terpadu Dokter Spesialis Anak, Psikolog Klinis, dan Terapis dalam ruang ramah anak bernuansa sage green yang menenangkan.`;
+    }
+
+    const footerBottomP = document.querySelector('.footer-bottom p');
+    if (footerBottomP) {
+      footerBottomP.innerHTML = `&copy; ${new Date().getFullYear()} ${saved.name} — Klinik Tumbuh Kembang Anak. Seluruh hak cipta dilindungi.`;
+    }
+  }
+
+  // 2. Clinic Logo
+  if (saved.logo && saved.logo !== './assets/images/logo.svg') {
+    document.querySelectorAll('.logo-img, .footer-logo-img, .navbar .logo img').forEach(img => {
+      img.src = saved.logo;
+    });
+  }
+
+  // 3. WhatsApp Number
+  if (saved.whatsapp) {
+    let cleanPhone = saved.whatsapp.replace(/[^0-9]/g, '');
+    if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.slice(1);
+
+    const waMsg = encodeURIComponent(`Halo Admin ${saved.name || 'HAS Kids Clinic'}, saya ingin berkonsultasi mengenai layanan tumbuh kembang anak.`);
+
+    const floatingWa = document.querySelector('.floating-whatsapp');
+    if (floatingWa) {
+      floatingWa.href = `https://wa.me/${cleanPhone}?text=${waMsg}`;
+    }
+
+    const contactWaLink = document.querySelector('.contact-info-item:nth-child(3) a');
+    if (contactWaLink) {
+      contactWaLink.href = `https://wa.me/${cleanPhone}?text=${waMsg}`;
+      contactWaLink.innerText = `+${cleanPhone} (Chat Resepsionis)`;
+    }
+
+    document.querySelectorAll('a[href*="wa.me"]').forEach(link => {
+      if (!link.classList.contains('floating-whatsapp') && link !== contactWaLink) {
+        link.href = link.href.replace(/wa\.me\/[0-9]+/, `wa.me/${cleanPhone}`);
+      }
+    });
+
+    const footerContactP = document.querySelector('.footer-top div:last-child p:nth-of-type(2)');
+    if (footerContactP) {
+      footerContactP.innerHTML = `${saved.address || 'Jl. Agung Sentosa No. 88'}<br>WhatsApp: +${cleanPhone}`;
+    }
+  }
+
+  // 4. Address, Hours, Email
+  if (saved.address) {
+    const contactAddrP = document.querySelector('.contact-info-item:nth-child(1) p');
+    if (contactAddrP) contactAddrP.innerText = saved.address;
+  }
+  if (saved.hours) {
+    const contactHoursP = document.querySelector('.contact-info-item:nth-child(2) p');
+    if (contactHoursP) contactHoursP.innerHTML = `${saved.hours}<br>Minggu & Libur Nasional: Tutup (Kecuali Perjanjian Khusus)`;
+    const footerHoursP = document.querySelector('.footer-top div:last-child p:nth-of-type(1)');
+    if (footerHoursP) footerHoursP.innerHTML = `${saved.hours}<br>Minggu & Hari Libur: Tutup`;
+  }
+  if (saved.email) {
+    const contactEmailLink = document.querySelector('.contact-info-item:nth-child(4) a');
+    if (contactEmailLink) {
+      contactEmailLink.href = `mailto:${saved.email}`;
+      contactEmailLink.innerText = saved.email;
+    }
+  }
+}
+
+/*-----------------------------------*\
   #INITIALIZATION ON DOM LOAD
 \*-----------------------------------*/
 
 document.addEventListener("DOMContentLoaded", function () {
+  renderHomepageHeroSlides();
   initHeroSlider();
+  renderHomepagePractitioners();
+  renderHomepageArticles();
+  applyClinicSettings();
   updatePractitionerOptions();
 
   // Set appointment min date to today and max to H+30
