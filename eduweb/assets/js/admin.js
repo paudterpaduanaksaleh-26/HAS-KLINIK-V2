@@ -193,6 +193,57 @@ function showApp() {
     userAvatar.innerText = parts.length > 1 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
   }
   renderAll();
+  syncInitialDataFromSupabase();
+}
+
+async function syncInitialDataFromSupabase() {
+  if (!window.hasSupabase) return;
+  try {
+    // 1. Sinkronisasi Pengaturan Klinik & Logo
+    if (typeof window.hasSupabase.getClinicSettings === 'function') {
+      const remoteSettings = await window.hasSupabase.getClinicSettings();
+      if (remoteSettings && remoteSettings.name) {
+        localStorage.setItem('has_clinic_settings', JSON.stringify(remoteSettings));
+        loadClinicSettings();
+      }
+    }
+
+    // 2. Sinkronisasi Daftar & Foto Dokter
+    if (typeof window.hasSupabase.getDoctors === 'function') {
+      const remoteDoctors = await window.hasSupabase.getDoctors();
+      if (remoteDoctors && Array.isArray(remoteDoctors) && remoteDoctors.length > 0) {
+        state.practitioners = remoteDoctors;
+        localStorage.setItem('has_admin_doctors', JSON.stringify(remoteDoctors));
+        renderDoctors();
+        populatePractitionerDropdowns();
+        renderPractitionerControls();
+      }
+    }
+
+    // 3. Sinkronisasi Foto Slide Beranda
+    if (typeof window.hasSupabase.getHeroSlides === 'function') {
+      const remoteSlides = await window.hasSupabase.getHeroSlides();
+      if (remoteSlides && Array.isArray(remoteSlides) && remoteSlides.length > 0) {
+        state.slides = remoteSlides;
+        localStorage.setItem('has_hero_slides', JSON.stringify(remoteSlides));
+        renderSlidesAdmin();
+      }
+    }
+
+    // 4. Sinkronisasi Seluruh Antrian & Berkas Rujukan Pasien
+    if (typeof window.hasSupabase.getAllAppointments === 'function') {
+      const remoteAppointments = await window.hasSupabase.getAllAppointments();
+      if (remoteAppointments && Array.isArray(remoteAppointments) && remoteAppointments.length > 0) {
+        state.appointments = remoteAppointments;
+        localStorage.setItem('has_bookings', JSON.stringify(remoteAppointments));
+        updateKPIMetrics();
+        renderQueueTable();
+        renderPractitionerControls();
+      }
+    }
+  } catch (err) {
+    console.info('Supabase initial sync info (local cache aktif):', err);
+  }
 }
 
 if (loginForm) {
@@ -356,12 +407,18 @@ function saveQueue() {
   updateKPIMetrics();
   renderQueueTable();
   renderPractitionerControls();
+  if (window.hasSupabase && typeof window.hasSupabase.syncAllAppointments === 'function') {
+    window.hasSupabase.syncAllAppointments(state.appointments);
+  }
 }
 
 function saveDoctors() {
   localStorage.setItem('has_admin_doctors', JSON.stringify(state.practitioners));
   renderDoctors();
   populatePractitionerDropdowns();
+  if (window.hasSupabase && typeof window.hasSupabase.saveDoctors === 'function') {
+    window.hasSupabase.saveDoctors(state.practitioners);
+  }
 }
 
 function saveArticles() {
@@ -582,6 +639,9 @@ function renderQueueTable() {
     tr.querySelector('.status-select').addEventListener('change', (e) => {
       app.status = e.target.value;
       saveQueue();
+      if (window.hasSupabase && typeof window.hasSupabase.updateAppointmentStatus === 'function') {
+        window.hasSupabase.updateAppointmentStatus(app.code, app.status);
+      }
     });
 
     // WhatsApp Action
@@ -835,6 +895,9 @@ if (formWalkin) {
 
     state.appointments.unshift(newApp);
     saveQueue();
+    if (window.hasSupabase && typeof window.hasSupabase.syncAppointment === 'function') {
+      window.hasSupabase.syncAppointment(newApp);
+    }
     document.getElementById('modalWalkin').classList.remove('active');
     formWalkin.reset();
     walkinAttachment = null;
@@ -941,6 +1004,9 @@ function deleteDoctor(id) {
   if (confirm('Apakah Anda yakin ingin menghapus profil tenaga ahli ini?')) {
     state.practitioners = state.practitioners.filter(d => d.id !== id);
     saveDoctors();
+    if (window.hasSupabase && typeof window.hasSupabase.deleteDoctor === 'function') {
+      window.hasSupabase.deleteDoctor(id);
+    }
   }
 }
 
@@ -1296,7 +1362,10 @@ if (formClinicSettings) {
 
     localStorage.setItem('has_clinic_settings', JSON.stringify(settings));
     applyAdminBranding(settings);
-    alert('Pengaturan identitas klinik berhasil diperbarui! Perubahan nama, logo, nomor WhatsApp, dan alamat kini langsung aktif di seluruh sistem.');
+    if (window.hasSupabase && typeof window.hasSupabase.saveClinicSettings === 'function') {
+      window.hasSupabase.saveClinicSettings(settings);
+    }
+    alert('Pengaturan identitas klinik berhasil diperbarui! Perubahan nama, logo, nomor WhatsApp, dan alamat kini langsung aktif di seluruh sistem dan tersimpan di database Supabase.');
   });
 }
 
@@ -1305,6 +1374,9 @@ document.getElementById('btnResetSettings')?.addEventListener('click', function(
   if (confirm('Kembalikan pengaturan klinik ke default?')) {
     localStorage.removeItem('has_clinic_settings');
     loadClinicSettings();
+    if (window.hasSupabase && typeof window.hasSupabase.saveClinicSettings === 'function') {
+      window.hasSupabase.saveClinicSettings(DEFAULT_CLINIC_SETTINGS);
+    }
     alert('Pengaturan klinik dikembalikan ke default.');
   }
 });
@@ -1321,6 +1393,9 @@ const DEFAULT_HERO_SLIDES = [
 function saveSlides() {
   localStorage.setItem('has_hero_slides', JSON.stringify(state.slides));
   renderSlidesAdmin();
+  if (window.hasSupabase && typeof window.hasSupabase.saveHeroSlides === 'function') {
+    window.hasSupabase.saveHeroSlides(state.slides);
+  }
 }
 
 function renderSlidesAdmin() {

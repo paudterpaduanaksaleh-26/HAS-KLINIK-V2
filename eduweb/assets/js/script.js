@@ -1293,4 +1293,39 @@ document.addEventListener("DOMContentLoaded", function () {
       if (regSection) regSection.scrollIntoView({ behavior: "smooth" });
     }
   }
+
+  // Sinkronisasi data dinamis dari database Supabase (Settings, Doctors, Slides)
+  if (window.hasSupabase) {
+    // 1. Pengaturan Identitas Klinik
+    if (typeof window.hasSupabase.getClinicSettings === 'function') {
+      window.hasSupabase.getClinicSettings().then(settings => {
+        if (settings && settings.name) {
+          localStorage.setItem('has_clinic_settings', JSON.stringify(settings));
+          applyClinicSettings();
+        }
+      }).catch(e => console.info('Supabase settings sync:', e));
+    }
+
+    // 2. Foto & Profil Tenaga Ahli (Dokter/Psikolog)
+    if (typeof window.hasSupabase.getDoctors === 'function') {
+      window.hasSupabase.getDoctors().then(docs => {
+        if (docs && Array.isArray(docs) && docs.length > 0) {
+          localStorage.setItem('has_admin_doctors', JSON.stringify(docs));
+          practitionersData = docs;
+          renderHomepagePractitioners();
+          updatePractitionerOptions();
+        }
+      }).catch(e => console.info('Supabase doctors sync:', e));
+    }
+
+    // 3. Foto Slide Beranda
+    if (typeof window.hasSupabase.getHeroSlides === 'function') {
+      window.hasSupabase.getHeroSlides().then(slides => {
+        if (slides && Array.isArray(slides) && slides.length > 0) {
+          localStorage.setItem('has_hero_slides', JSON.stringify(slides));
+          renderHomepageHeroSlides();
+        }
+      }).catch(e => console.info('Supabase slides sync:', e));
+    }
+  }
 });
