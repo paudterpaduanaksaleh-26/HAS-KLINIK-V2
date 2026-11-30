@@ -1,5 +1,5 @@
 /**
- * HAS AGUNG SENTOSA — Supabase Client Connector & Migration Helper
+ * HAS Kids Clinic — Supabase Client Connector & Migration Helper
  * 
  * Modul ini menghubungkan form pendaftaran antrian dan live monitor
  * secara real-time dengan Supabase Database (PostgreSQL).
@@ -18,7 +18,7 @@ class SupabaseService {
     if (this.isConfigured && window.supabase) {
       try {
         this.client = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
-        console.log("✅ Supabase terhubung untuk Klinik HAS Agung Sentosa");
+        console.log("✅ Supabase terhubung untuk HAS Kids Clinic");
       } catch (err) {
         console.warn("⚠️ Gagal inisialisasi Supabase client:", err);
       }

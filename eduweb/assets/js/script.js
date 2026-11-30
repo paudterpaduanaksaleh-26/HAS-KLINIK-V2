@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * HAS AGUNG SENTOSA — Klinik Tumbuh Kembang Anak
+ * HAS Kids Clinic — Klinik Tumbuh Kembang Anak
  * Interactive Website & Digital Queue System
  */
 
@@ -100,7 +100,7 @@ if (galleryItems.length > 0 && lightboxModal) {
     item.addEventListener("click", function () {
       const img = this.querySelector("img");
       const title = this.querySelector(".gallery-title")?.innerText || "Fasilitas Klinik";
-      const badge = this.querySelector(".gallery-badge")?.innerText || "HAS Agung Sentosa";
+      const badge = this.querySelector(".gallery-badge")?.innerText || "HAS Kids Clinic";
 
       if (lightboxImg && img) lightboxImg.src = img.src;
       if (lightboxTitle) lightboxTitle.innerText = title;
@@ -541,7 +541,7 @@ const waConfirmBtn = document.getElementById("waConfirmBtn");
 if (waConfirmBtn) {
   waConfirmBtn.addEventListener("click", function () {
     const msg = encodeURIComponent(
-      `Halo Resepsionis HAS Agung Sentosa, saya telah mendaftar antrian online:\n` +
+      `Halo Resepsionis HAS Kids Clinic, saya telah mendaftar antrian online:\n` +
       `Kode Booking: ${registrationState.bookingCode}\n` +
       `Nomor Antrian: ${registrationState.queueNumber}\n` +
       `Nama Anak: ${registrationState.childName}\n` +
@@ -581,7 +581,7 @@ if (checkQueueBtn && lookupResultBox) {
           found = {
             code: remoteData.booking_code,
             child: remoteData.child_name,
-            doctor: "Tenaga Ahli HAS Agung Sentosa",
+            doctor: "Tenaga Ahli HAS Kids Clinic",
             queue: remoteData.full_queue_code,
             status: remoteData.status || "Terjadwal",
             date: "Sesuai Jadwal",
@@ -680,7 +680,7 @@ if (contactForm) {
   contactForm.addEventListener("submit", function (e) {
     e.preventDefault();
     const name = document.getElementById("contactName")?.value || "Bunda/Ayah";
-    alert(`Terima kasih ${name}, pesan Anda telah tersimpan dan akan segera ditindaklanjuti oleh staf resepsionis Klinik HAS Agung Sentosa.`);
+    alert(`Terima kasih ${name}, pesan Anda telah tersimpan dan akan segera ditindaklanjuti oleh staf resepsionis HAS Kids Clinic.`);
     this.reset();
   });
 }
