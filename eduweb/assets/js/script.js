@@ -941,6 +941,8 @@ const DEFAULT_HERO_SLIDES = [
   { id: 'slide-5', image: './assets/images/clinic/ruang-dokter.jpg' }
 ];
 
+let heroAutoplayTimer = null;
+
 function renderHomepageHeroSlides() {
   const track = document.querySelector("[data-slider-track]");
   if (!track) return;
@@ -954,16 +956,25 @@ function renderHomepageHeroSlides() {
     div.className = `hero-bg-slide ${idx === 0 ? 'active' : ''}`;
     div.setAttribute("data-slide-item", "");
     div.innerHTML = `
-      <img src="${slide.image}" width="1920" height="1080" ${idx > 0 ? 'loading="lazy"' : ''} alt="Foto Fasilitas HAS Kids Clinic" class="hero-slide-img" onerror="this.src='./assets/images/clinic/resepsionis-utama.jpg'">
+      <img src="${slide.image}" width="1920" height="1080" alt="Foto Fasilitas HAS Kids Clinic" class="hero-slide-img" onerror="this.src='./assets/images/clinic/resepsionis-utama.jpg'">
       <div class="hero-slide-scrim"></div>
     `;
     track.appendChild(div);
   });
+
+  // Re-inisialisasi slider & navigasi setiap kali slide diperbarui
+  initHeroSlider();
 }
 
 function initHeroSlider() {
   const slider = document.querySelector("[data-hero-slider]");
   if (!slider) return;
+
+  // Hentikan autoplay timer yang lama jika ada
+  if (heroAutoplayTimer) {
+    clearInterval(heroAutoplayTimer);
+    heroAutoplayTimer = null;
+  }
 
   const slides = slider.querySelectorAll("[data-slide-item]");
   const prevBtn = slider.querySelector("[data-slider-prev]");
@@ -973,20 +984,19 @@ function initHeroSlider() {
   if (!slides || slides.length === 0) return;
 
   let currentIndex = 0;
-  let autoplayTimer = null;
-  const AUTOPLAY_DELAY = 5000;
+  const AUTOPLAY_DELAY = 4500; // Rotasi otomatis setiap 4.5 detik
 
-  // Build pagination dots
+  // Build pagination dots sesuai jumlah slide aktual
   if (paginationContainer) {
     paginationContainer.innerHTML = "";
     slides.forEach((_, idx) => {
       const dot = document.createElement("button");
       dot.className = `slider-dot ${idx === 0 ? 'active' : ''}`;
       dot.setAttribute("aria-label", `Menuju slide ${idx + 1}`);
-      dot.addEventListener("click", () => {
+      dot.onclick = () => {
         goToSlide(idx);
         resetAutoplay();
-      });
+      };
       paginationContainer.appendChild(dot);
     });
   }
@@ -994,12 +1004,12 @@ function initHeroSlider() {
   const dots = paginationContainer ? paginationContainer.querySelectorAll(".slider-dot") : [];
 
   function goToSlide(index) {
-    slides[currentIndex].classList.remove("active");
+    if (slides[currentIndex]) slides[currentIndex].classList.remove("active");
     if (dots[currentIndex]) dots[currentIndex].classList.remove("active");
 
     currentIndex = (index + slides.length) % slides.length;
 
-    slides[currentIndex].classList.add("active");
+    if (slides[currentIndex]) slides[currentIndex].classList.add("active");
     if (dots[currentIndex]) dots[currentIndex].classList.add("active");
   }
 
@@ -1012,29 +1022,29 @@ function initHeroSlider() {
   }
 
   if (nextBtn) {
-    nextBtn.addEventListener("click", () => {
+    nextBtn.onclick = () => {
       nextSlide();
       resetAutoplay();
-    });
+    };
   }
 
   if (prevBtn) {
-    prevBtn.addEventListener("click", () => {
+    prevBtn.onclick = () => {
       prevSlide();
       resetAutoplay();
-    });
+    };
   }
 
   function startAutoplay() {
-    if (!autoplayTimer) {
-      autoplayTimer = setInterval(nextSlide, AUTOPLAY_DELAY);
+    if (!heroAutoplayTimer && slides.length > 1) {
+      heroAutoplayTimer = setInterval(nextSlide, AUTOPLAY_DELAY);
     }
   }
 
   function pauseAutoplay() {
-    if (autoplayTimer) {
-      clearInterval(autoplayTimer);
-      autoplayTimer = null;
+    if (heroAutoplayTimer) {
+      clearInterval(heroAutoplayTimer);
+      heroAutoplayTimer = null;
     }
   }
 
@@ -1043,40 +1053,33 @@ function initHeroSlider() {
     startAutoplay();
   }
 
-  // Pause on hover or keyboard focus
-  slider.addEventListener("mouseenter", pauseAutoplay);
-  slider.addEventListener("mouseleave", startAutoplay);
-  slider.addEventListener("focusin", pauseAutoplay);
-  slider.addEventListener("focusout", startAutoplay);
+  // Hover & Focus pause
+  slider.onmouseenter = pauseAutoplay;
+  slider.onmouseleave = startAutoplay;
+  slider.onfocusin = pauseAutoplay;
+  slider.onfocusout = startAutoplay;
 
-  // Touch Swipe Support
+  // Touch Swipe Support (Mobile)
   let touchStartX = 0;
   let touchEndX = 0;
 
-  slider.addEventListener("touchstart", (e) => {
+  slider.ontouchstart = (e) => {
     touchStartX = e.changedTouches[0].screenX;
-  }, { passive: true });
+  };
 
-  slider.addEventListener("touchend", (e) => {
+  slider.ontouchend = (e) => {
     touchEndX = e.changedTouches[0].screenX;
-    handleSwipe();
-  }, { passive: true });
-
-  function handleSwipe() {
     const diff = touchStartX - touchEndX;
     if (Math.abs(diff) > 40) {
-      if (diff > 0) {
-        nextSlide();
-      } else {
-        prevSlide();
-      }
+      if (diff > 0) nextSlide();
+      else prevSlide();
       resetAutoplay();
     }
-  }
+  };
 
   // Keyboard navigation
   slider.setAttribute("tabindex", "0");
-  slider.addEventListener("keydown", (e) => {
+  slider.onkeydown = (e) => {
     if (e.key === "ArrowLeft") {
       prevSlide();
       resetAutoplay();
@@ -1084,9 +1087,12 @@ function initHeroSlider() {
       nextSlide();
       resetAutoplay();
     }
-  });
+  };
 
-  // Start initial autoplay
+  // Pastikan slide awal aktif
+  goToSlide(0);
+
+  // Jalankan rotasi otomatis jika terdapat lebih dari 1 slide
   startAutoplay();
 }
 
@@ -1255,7 +1261,6 @@ function applyClinicSettings() {
 
 document.addEventListener("DOMContentLoaded", function () {
   renderHomepageHeroSlides();
-  initHeroSlider();
   renderHomepagePractitioners();
   renderHomepageArticles();
   applyClinicSettings();
