@@ -13,6 +13,17 @@
         ],
         "createdAt": "2026-11-28T08:46:53.337Z",
         "reason": "PRD.md Section 2 explicitly commits to official clinic interior background #FAF7F2"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "eduweb\\index.html",
+          "eduweb/index.html",
+          "eduweb/**"
+        ],
+        "createdAt": "2026-11-30T05:46:00.000Z",
+        "reason": "Top-level section wrappers have 80px 16px padding with internal .container (24px horizontal padding)"
       }
     ]
   }

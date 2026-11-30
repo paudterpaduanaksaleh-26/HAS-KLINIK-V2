@@ -193,8 +193,7 @@ body {
 }
 
 .section {
-  padding-block: 80px;
-  padding-inline: 16px;
+  padding: 80px 16px;
 }
 
 .has-bg-image {
