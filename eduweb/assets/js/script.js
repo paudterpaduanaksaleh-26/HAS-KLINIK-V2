@@ -685,19 +685,31 @@ function finalizeBooking() {
   const codeEl = document.getElementById("voucherBookingCode");
   const queueEl = document.getElementById("voucherQueueNumber");
   const patientEl = document.getElementById("voucherChildName");
+  const guardianEl = document.getElementById("voucherGuardian");
   const doctorEl = document.getElementById("voucherPractitioner");
   const dateEl = document.getElementById("voucherDate");
   const sessionEl = document.getElementById("voucherSession");
   const timeEl = document.getElementById("voucherEstimatedTime");
   const fileStatusEl = document.getElementById("voucherFileStatus");
+  const printTimestampEl = document.getElementById("voucherPrintTimestamp");
 
   if (codeEl) codeEl.innerText = registrationState.bookingCode;
   if (queueEl) queueEl.innerText = registrationState.queueNumber;
   if (patientEl) patientEl.innerText = `${registrationState.childName} (${registrationState.childAge || 'Anak'})`;
+  if (guardianEl) {
+    const gName = registrationState.guardianName || "-";
+    const gPhone = registrationState.guardianWhatsapp ? ` (${registrationState.guardianWhatsapp})` : "";
+    const gRel = registrationState.guardianRelation ? ` [${registrationState.guardianRelation}]` : "";
+    guardianEl.innerText = `${gName}${gPhone}${gRel}`;
+  }
   if (doctorEl) doctorEl.innerText = registrationState.practitionerName;
   if (dateEl) dateEl.innerText = registrationState.date;
   if (sessionEl) sessionEl.innerText = registrationState.session;
   if (timeEl) timeEl.innerText = registrationState.estimatedTime;
+  if (printTimestampEl) {
+    const now = new Date();
+    printTimestampEl.innerText = `Dicetak pada: ${now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}, pukul ${now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })} WIB`;
+  }
   if (fileStatusEl) {
     if (registrationState.referralFile) {
       fileStatusEl.innerHTML = `<span style="color: #2E7D32; font-weight: 600;"><ion-icon name="checkmark-circle" style="vertical-align: middle;"></ion-icon> Terlampir: ${registrationState.referralFile.name}</span>`;
@@ -756,7 +768,31 @@ function finalizeBooking() {
 const printBtn = document.getElementById("printVoucherBtn");
 if (printBtn) {
   printBtn.addEventListener("click", function () {
+    const printTimestampEl = document.getElementById("voucherPrintTimestamp");
+    if (printTimestampEl) {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      const timeStr = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      printTimestampEl.textContent = `Dicetak pada: ${dateStr}, pukul ${timeStr} WIB`;
+    }
+
+    const originalTitle = document.title;
+    const bookingCode = (registrationState && registrationState.bookingCode) ? registrationState.bookingCode : "HAS";
+    document.title = `Bukti_Antrian_${bookingCode}_HAS_Kids_Clinic`;
+
     window.print();
+
+    setTimeout(() => {
+      document.title = originalTitle;
+    }, 1200);
   });
 }
 

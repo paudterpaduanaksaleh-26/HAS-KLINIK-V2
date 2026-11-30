@@ -1578,6 +1578,10 @@ body {
   text-align: center;
 }
 
+.print-only {
+  display: none !important;
+}
+
 .voucher-badge {
   display: inline-block;
   background-color: var(--kappel);
@@ -2183,5 +2187,319 @@ body {
     grid-column: span 2;
     grid-row: span 2;
     aspect-ratio: auto;
+  }
+}
+
+/*-----------------------------------*\
+  #PRINT STYLESHEET (CETAK VOUCHER 1 HALAMAN RESMI)
+\*-----------------------------------*/
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 12mm;
+  }
+
+  /* Reset layout and hide all unneeded elements */
+  *, *::before, *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  html, body {
+    width: 100% !important;
+    min-width: 100% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
+    font-size: 11pt !important;
+    line-height: 1.35 !important;
+    overflow: visible !important;
+  }
+
+  /* Force hide all standard page sections */
+  body > *:not(main),
+  header,
+  footer,
+  .topbar,
+  .hero,
+  .values,
+  .about,
+  .services,
+  .doctors,
+  .gallery,
+  .articles,
+  .faq,
+  .contact,
+  .live-queue,
+  .back-top-btn,
+  .quick-action-dock,
+  .cookie-banner,
+  .overlay,
+  .no-print,
+  .registrasi-section .section-subtitle,
+  .registrasi-section .section-title,
+  .registrasi-section .section-text,
+  .wizard-header,
+  .wizard-steps-indicator,
+  .wizard-nav,
+  #wizardStep1,
+  #wizardStep2,
+  #wizardStep3,
+  #wizardStep4 {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  main,
+  article,
+  .registrasi-section,
+  .registrasi-section .container,
+  .wizard-container,
+  .registration-card,
+  #registrationWizard,
+  #wizardStep5 {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  /* Voucher Card Container */
+  .booking-voucher {
+    display: block !important;
+    width: 100% !important;
+    max-width: 650px !important;
+    margin: 0 auto !important;
+    padding: 16px 24px !important;
+    border: 2px solid #2d4a3e !important;
+    border-radius: 12px !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  /* Kop Resmi / Header Surat */
+  .voucher-print-header {
+    margin-bottom: 12px;
+    text-align: center;
+  }
+
+  .print-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+
+  .print-logo {
+    width: 48px !important;
+    height: 48px !important;
+    object-fit: contain;
+  }
+
+  .print-header-text {
+    text-align: left;
+  }
+
+  .print-clinic-name {
+    font-size: 16pt !important;
+    font-weight: 800 !important;
+    color: #2d4a3e !important;
+    margin: 0 !important;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+  }
+
+  .print-clinic-tagline {
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+    color: #a47148 !important;
+    text-transform: uppercase;
+    margin: 2px 0 0 0 !important;
+    letter-spacing: 0.8px;
+  }
+
+  .print-clinic-meta {
+    font-size: 7.5pt !important;
+    color: #6b7280 !important;
+    margin: 2px 0 0 0 !important;
+  }
+
+  .print-divider {
+    border-bottom: 2px solid #2d4a3e !important;
+    border-top: 1px solid #2d4a3e !important;
+    height: 3px;
+    margin: 8px 0 10px 0;
+  }
+
+  .print-doc-title h3 {
+    font-size: 11pt !important;
+    font-weight: 700 !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .print-timestamp {
+    font-size: 7.5pt !important;
+    color: #6b7280 !important;
+    margin: 2px 0 0 0 !important;
+  }
+
+  /* Queue Hero & Details */
+  .queue-code-display {
+    font-size: 20pt !important;
+    font-weight: 800 !important;
+    color: #111827 !important;
+    margin: 2px 0 !important;
+    letter-spacing: 1px;
+  }
+
+  .queue-num-hero {
+    font-size: 32pt !important;
+    font-weight: 800 !important;
+    color: #2d4a3e !important;
+    line-height: 1 !important;
+    margin: 4px 0 10px 0 !important;
+  }
+
+  .voucher-details-table {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 10px 0 !important;
+    border-collapse: collapse !important;
+    page-break-inside: avoid !important;
+  }
+
+  .voucher-details-table td {
+    padding: 4px 6px !important;
+    font-size: 9pt !important;
+    border-bottom: 1px solid #e5e7eb !important;
+  }
+
+  .voucher-details-table td:first-child {
+    font-weight: 600 !important;
+    color: #4b5563 !important;
+    width: 34% !important;
+  }
+
+  .voucher-details-table td:last-child {
+    font-weight: 700 !important;
+    color: #111827 !important;
+  }
+
+  .service-notice {
+    font-size: 8pt !important;
+    padding: 6px 10px !important;
+    background: #f0fdf4 !important;
+    border: 1px solid #bbf7d0 !important;
+    border-radius: 6px !important;
+    margin: 10px auto !important;
+    color: #166534 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .service-notice ion-icon {
+    display: none !important;
+  }
+
+  /* Footer Instruksi & Tanda Tangan */
+  .voucher-print-footer {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px dashed #d1d5db !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-footer-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+  }
+
+  .print-footer-note {
+    text-align: left;
+    font-size: 7pt !important;
+    color: #4b5563;
+    max-width: 62%;
+  }
+
+  .print-footer-note p {
+    margin: 0 0 2px 0;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .print-footer-note ul {
+    margin: 0;
+    padding-left: 12px;
+  }
+
+  .print-footer-note li {
+    margin-bottom: 2px;
+  }
+
+  .print-footer-sign {
+    text-align: center;
+    min-width: 140px;
+  }
+
+  .print-footer-sign p {
+    margin: 0;
+    font-size: 7.5pt;
+    color: #374151;
+  }
+
+  .print-stamp-box {
+    display: inline-block;
+    border: 1.5px dashed #2d4a3e !important;
+    border-radius: 4px;
+    padding: 3px 8px;
+    margin: 6px 0;
+    background: #f0fdf4 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .stamp-text {
+    font-size: 7pt;
+    font-weight: 800;
+    color: #2d4a3e;
+    line-height: 1.15;
+    display: block;
+  }
+
+  .print-sign-name {
+    font-size: 7.5pt !important;
+    font-weight: 700 !important;
+    border-top: 1px solid #111827 !important;
+    display: inline-block;
+    padding-top: 2px;
+    min-width: 110px;
   }
 }

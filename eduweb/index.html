@@ -1049,25 +1049,46 @@
 
             <!-- STEP 5: Bukti Booking & Nomor Antrian -->
             <div class="wizard-step" id="wizardStep5">
-              <div class="booking-voucher">
-                <span class="voucher-badge">PENDAFTARAN BERHASIL</span>
+              <div class="booking-voucher" id="printableBookingVoucher">
+                <!-- Print Letterhead Kop Resmi (Tampil saat cetak/PDF) -->
+                <div class="voucher-print-header print-only">
+                  <div class="print-header-top">
+                    <img src="./assets/images/logo.svg" width="55" height="55" alt="Logo HAS Kids Clinic" class="print-logo">
+                    <div class="print-header-text">
+                      <h2 class="print-clinic-name">HAS KIDS CLINIC</h2>
+                      <p class="print-clinic-tagline">KLINIK TUMBUH KEMBANG ANAK MULTIDISIPLIN</p>
+                      <p class="print-clinic-meta">Jl. Boulevard Raya Blok C No. 02, Cikarang Utara | WhatsApp: 0812-3456-7890 | Web: hasklinik2.vercel.app</p>
+                    </div>
+                  </div>
+                  <div class="print-divider"></div>
+                  <div class="print-doc-title">
+                    <h3>BUKTI PENDAFTARAN & TIKET ANTRIAN PASIEN</h3>
+                    <p class="print-timestamp" id="voucherPrintTimestamp">Dicetak pada: -</p>
+                  </div>
+                </div>
+
+                <span class="voucher-badge no-print">PENDAFTARAN BERHASIL</span>
                 <p style="font-size: 1.4rem; color: var(--quick-silver); margin-bottom: 4px;">Kode Booking Anda:</p>
                 <p class="queue-code-display" id="voucherBookingCode">HAS-261128-001</p>
 
-                <p style="font-size: 1.3rem; color: var(--gray-web); margin-top: 12px;">Nomor Antrian Sesi:</p>
+                <p style="font-size: 1.3rem; color: var(--gray-web); margin-top: 10px;">Nomor Antrian Sesi:</p>
                 <div class="queue-num-hero" id="voucherQueueNumber">A-03</div>
 
                 <table class="voucher-details-table">
                   <tr>
-                    <td>Nama Anak:</td>
+                    <td>Nama Pasien (Anak):</td>
                     <td id="voucherChildName">Muhammad Bintang</td>
                   </tr>
                   <tr>
-                    <td>Tenaga Ahli:</td>
+                    <td>Orang Tua / Wali:</td>
+                    <td id="voucherGuardian">-</td>
+                  </tr>
+                  <tr>
+                    <td>Tenaga Ahli / Dokter:</td>
                     <td id="voucherPractitioner">dr. Amanda Sp.A (K)</td>
                   </tr>
                   <tr>
-                    <td>Tanggal:</td>
+                    <td>Tanggal Kunjungan:</td>
                     <td id="voucherDate">28 November 2026</td>
                   </tr>
                   <tr>
@@ -1083,17 +1104,37 @@
                     <td id="voucherFileStatus"><span style="color: var(--quick-silver);">-</span></td>
                   </tr>
                   <tr>
-                    <td>Lokasi:</td>
-                    <td>HAS Kids Clinic</td>
+                    <td>Lokasi Pelayanan:</td>
+                    <td>HAS Kids Clinic - Area Konsultasi & Terapi</td>
                   </tr>
                 </table>
 
                 <div class="service-notice" style="text-align: left; max-width: 500px; margin-inline: auto;">
                   <ion-icon name="checkmark-done-circle-outline"></ion-icon>
-                  <span>Mohon tiba di klinik 15 menit sebelum estimasi waktu untuk verifikasi check-in di meja resepsionis.</span>
+                  <span>Mohon tiba di klinik 15 menit sebelum estimasi waktu untuk verifikasi check-in di meja resepsionis. Tunjukkan bukti tiket antrian ini kepada petugas klinik.</span>
                 </div>
 
-                <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px;">
+                <!-- Print Footer Instruksi & Validasi (Tampil saat cetak/PDF) -->
+                <div class="voucher-print-footer print-only">
+                  <div class="print-footer-grid">
+                    <div class="print-footer-note">
+                      <p><strong>Ketentuan Kunjungan Pasien:</strong></p>
+                      <ul>
+                        <li>Simpan bukti tiket ini (bisa dicetak atau file PDF di smartphone).</li>
+                        <li>Bila berhalangan hadir atau ingin menjadwalkan ulang, harap konfirmasi via WhatsApp minimal 2 jam sebelumnya.</li>
+                      </ul>
+                    </div>
+                    <div class="print-footer-sign">
+                      <p>Administrasi & Resepsionis</p>
+                      <div class="print-stamp-box">
+                        <span class="stamp-text">HAS KIDS CLINIC<br>TERVERIFIKASI SISTEM</span>
+                      </div>
+                      <p class="print-sign-name">Petugas Resepsionis</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="voucher-actions no-print" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 24px;">
                   <button type="button" class="btn has-before" id="printVoucherBtn">
                     <ion-icon name="print-outline"></ion-icon>
                     <span>Cetak / Simpan Bukti (PDF)</span>
@@ -1104,7 +1145,7 @@
                     <span>Konfirmasi ke WhatsApp Klinik</span>
                   </button>
 
-                  <a href="#antrian-live" class="btn btn-outline">
+                  <a href="#antrian-live" class="btn btn-outline" id="voucherPantauBtn">
                     <ion-icon name="eye-outline"></ion-icon>
                     <span>Pantau Antrian Live</span>
                   </a>
